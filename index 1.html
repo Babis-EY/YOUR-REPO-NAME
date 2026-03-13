@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Piraeus Bank — e-Banking Wireframe</title>
+  <style>
+    /* ============================================
+       RESET & BASE
+    ============================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    button { font: inherit; color: inherit; }
+    h1, h2, h3 { font: inherit; }
+
+    :root {
+      --black:    #111111;
+      --white:    #ffffff;
+      --grey-100: #f5f5f5;
+      --grey-200: #e8e8e8;
+      --grey-300: #d1d1d1;
+      --grey-400: #a3a3a3;
+      --grey-600: #525252;
+      --grey-800: #262626;
+      --nav-h:    60px;
+      --font:     -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --mono:     'SF Mono', 'Fira Code', 'Consolas', monospace;
+    }
+
+    html, body {
+      font-family: var(--font);
+      font-size: 14px;
+      color: var(--black);
+      background: var(--grey-100);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ============================================
+       HEADER
+    ============================================ */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: var(--black);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+    }
+    .header-inner {
+      width: 100%; max-width: 1440px;
+      margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; gap: 0;
+    }
+    .logo {
+      font-size: 17px; font-weight: 800; color: var(--white);
+      letter-spacing: 2.5px; flex-shrink: 0; cursor: pointer;
+      margin-right: 32px; padding-right: 32px;
+      border: none; border-right: 1px solid var(--grey-800);
+      background: none;
+    }
+
+    /* ── Primary nav ── */
+    .primary-nav { display: flex; align-items: stretch; flex: 1; list-style: none; height: var(--nav-h); }
+
+    /* position:relative not needed — mega menus are position:fixed */
+    .primary-nav > li { position: static; }
+
+    .nav-btn {
+      display: flex; align-items: center; gap: 5px;
+      height: 100%; padding: 0 13px;
+      color: var(--grey-400); font-size: 12px; font-weight: 600;
+      letter-spacing: 0.5px; cursor: pointer; white-space: nowrap;
+      transition: color 0.15s; border: none; background: none;
+      user-select: none; text-transform: uppercase;
+    }
+    .nav-btn:hover, .primary-nav > li.active .nav-btn { color: var(--white); }
+    .primary-nav > li.active .nav-btn { border-bottom: 2px solid var(--white); }
+
+    .caret { font-size: 8px; opacity: 0.5; transition: transform 0.2s; }
+    .primary-nav > li:hover .caret { transform: rotate(180deg); }
+
+    /* ── User area ── */
+    .user-area { display: flex; align-items: center; gap: 12px; margin-left: auto; flex-shrink: 0; }
+
+    .icon-btn {
+      width: 30px; height: 30px; border: 1px solid var(--grey-600);
+      border-radius: 4px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--grey-400); font-size: 14px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .icon-btn:hover { border-color: var(--grey-300); color: var(--white); }
+
+    .user-chip { display: flex; align-items: center; gap: 9px; cursor: pointer; border: none; background: none; }
+    .user-avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--grey-600); display: flex; align-items: center;
+      justify-content: center; font-size: 11px; font-weight: 700; color: var(--white);
+      flex-shrink: 0;
+    }
+    .user-name  { display: block; font-size: 12px; font-weight: 600; color: var(--white); line-height: 1.2; text-align: left; }
+    .user-role  { display: block; font-size: 10px; color: var(--grey-400); text-align: left; }
+
+    /* ============================================
+       MEGA MENU — full-width, fade in/out
+    ============================================ */
+    .mega-menu {
+      /* Full-width: fixed to viewport, flush under the nav bar */
+      position: fixed;
+      top: var(--nav-h); left: 0; right: 0;
+      background: var(--white);
+      border-top: 2px solid var(--black);
+      border-bottom: 1px solid var(--grey-200);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.08);
+      z-index: 600;
+
+      /* Inner layout — constrained to match page-wrap width */
+      display: flex;
+      flex-direction: column;
+      padding: 32px calc((100% - 1300px) / 2 + 24px);
+      padding-right: calc((100% - 1300px) / 2 + 24px);
+
+      /* Fade: hidden by default */
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-6px);
+      transition: opacity 0.18s ease, visibility 0.18s ease, transform 0.18s ease;
+    }
+    .mega-menu.cols { flex-direction: row; gap: 0; align-items: flex-start; }
+
+    /* Fade in on parent hover */
+    .primary-nav > li:hover .mega-menu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Column layout inside mega menu */
+    .mega-col {
+      flex: 1;
+      min-width: 160px;
+      max-width: 260px;
+      padding: 0 32px 0 0;
+      border-right: 1px solid var(--grey-200);
+      margin-right: 32px;
+    }
+    .mega-col:last-child {
+      border-right: none;
+      margin-right: 0;
+      padding-right: 0;
+    }
+
+    .mega-col-title {
+      font-size: 9px; font-weight: 700; letter-spacing: 1.4px;
+      text-transform: uppercase; color: var(--grey-400);
+      margin-bottom: 12px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--grey-200);
+    }
+    .mega-links { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+    .mega-links a {
+      display: block; padding: 6px 10px;
+      color: var(--grey-800); text-decoration: none;
+      font-size: 13px; border-radius: 3px; transition: background 0.1s, color 0.1s;
+    }
+    .mega-links a:hover { background: var(--grey-100); color: var(--black); }
+    .mega-links a.sub { padding-left: 18px; font-size: 12px; color: var(--grey-600); }
+    .mega-links a.sub:hover { color: var(--black); }
+
+    /* ============================================
+       MAIN
+    ============================================ */
+    main { margin-top: var(--nav-h); min-height: calc(100vh - var(--nav-h)); }
+    .page-wrap { max-width: 1300px; margin: 0 auto; padding: 28px 24px; }
+
+    /* ── Breadcrumb ── */
+    .breadcrumb { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--grey-400); margin-bottom: 20px; }
+    .breadcrumb span { cursor: pointer; }
+    .breadcrumb span:hover { color: var(--black); text-decoration: underline; }
+    .breadcrumb .sep { color: var(--grey-300); }
+    .breadcrumb .cur { color: var(--black); font-weight: 500; cursor: default; }
+    .breadcrumb .cur:hover { text-decoration: none; }
+
+    /* ── Page title ── */
+    .page-title    { font-size: 22px; font-weight: 700; margin-bottom: 3px; }
+    .page-subtitle { font-size: 13px; color: var(--grey-400); margin-bottom: 24px; }
+
+    /* ============================================
+       STATS ROW
+    ============================================ */
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px,1fr)); gap: 14px; margin-bottom: 20px; }
+
+    .stat-card {
+      background: var(--white); border: 1px solid var(--grey-200);
+      border-radius: 6px; padding: 18px 20px;
+    }
+    .stat-card.dark { background: var(--black); border-color: var(--black); color: var(--white); }
+    .stat-label { font-size: 10px; color: var(--grey-400); margin-bottom: 5px; letter-spacing: 0.3px; }
+    .stat-card.dark .stat-label { color: var(--grey-300); }
+    .stat-value { font-size: 26px; font-weight: 700; line-height: 1; margin-bottom: 5px; }
+    .stat-delta { font-size: 11px; color: var(--grey-400); }
+    .stat-card.dark .stat-delta { color: var(--grey-300); }
+
+    /* ============================================
+       CHARTS
+    ============================================ */
+    .charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 20px; }
+    .chart-card { background: var(--white); border: 1px solid var(--grey-200); border-radius: 6px; padding: 20px; }
+    .chart-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+
+    .chart-bars { display: flex; align-items: flex-end; gap: 5px; height: 90px; }
+    .bar { flex: 1; background: var(--black); border-radius: 2px 2px 0 0; min-height: 3px; }
+    .bar.lt { background: var(--grey-300); }
+
+    /* ============================================
+       TABLE CARD
+    ============================================ */
+    .table-card {
+      background: var(--white); border: 1px solid var(--grey-200);
+      border-radius: 6px; overflow: hidden; margin-bottom: 18px;
+    }
+    .table-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px; border-bottom: 1px solid var(--grey-200);
+    }
+    .table-title { font-size: 13px; font-weight: 600; }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      padding: 9px 18px; text-align: left; font-size: 10px; font-weight: 700;
+      letter-spacing: 0.6px; text-transform: uppercase; color: var(--grey-400);
+      background: var(--grey-100); border-bottom: 1px solid var(--grey-200);
+    }
+    tbody td { padding: 11px 18px; font-size: 13px; border-bottom: 1px solid var(--grey-200); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--grey-100); }
+
+    /* ============================================
+       BADGES
+    ============================================ */
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 10px; font-weight: 700; letter-spacing: 0.3px; }
+    .b-dark    { background: var(--black); color: var(--white); }
+    .b-outline { border: 1px solid var(--grey-300); color: var(--grey-600); }
+    .b-grey    { background: var(--grey-200); color: var(--grey-800); }
+
+    /* ============================================
+       ACCOUNT / PRODUCT CARDS
+    ============================================ */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 14px; margin-bottom: 18px; }
+
+    .acard {
+      background: var(--white); border: 1px solid var(--grey-200);
+      border-radius: 6px; padding: 20px 22px;
+    }
+    .acard-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .acard-type { font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--grey-400); }
+    .acard-num  { font-size: 11px; color: var(--grey-400); font-family: var(--mono); margin-bottom: 6px; }
+    .acard-bal  { font-size: 26px; font-weight: 700; margin-bottom: 2px; }
+    .acard-cur  { font-size: 13px; color: var(--grey-400); margin-bottom: 14px; }
+    .acard-acts { display: flex; gap: 7px; flex-wrap: wrap; }
+
+    .pcard {
+      background: var(--white); border: 1px solid var(--grey-200);
+      border-radius: 6px; padding: 22px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .pcard-name { font-size: 14px; font-weight: 600; }
+    .pcard-desc { font-size: 12px; color: var(--grey-600); flex: 1; }
+
+    /* ============================================
+       BUTTONS
+    ============================================ */
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 8px 15px; border-radius: 4px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: background 0.12s; text-decoration: none; border: none;
+      font-family: var(--font); letter-spacing: 0.2px;
+    }
+    .btn-p  { background: var(--black); color: var(--white); }
+    .btn-p:hover { background: var(--grey-800); }
+    .btn-o  { background: var(--white); color: var(--black); border: 1px solid var(--grey-300); }
+    .btn-o:hover { background: var(--grey-100); }
+    .btn-sm { padding: 5px 10px; font-size: 11px; }
+
+    /* ============================================
+       FORMS
+    ============================================ */
+    .form-card {
+      background: var(--white); border: 1px solid var(--grey-200);
+      border-radius: 6px; padding: 24px; max-width: 540px; margin-bottom: 18px;
+    }
+    .form-title {
+      font-size: 15px; font-weight: 600; margin-bottom: 18px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--grey-200);
+    }
+    .fg { margin-bottom: 16px; }
+    label { display: block; font-size: 11px; font-weight: 700; color: var(--grey-600); margin-bottom: 5px; letter-spacing: 0.3px; text-transform: uppercase; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--grey-300);
+      border-radius: 4px; font-size: 13px; font-family: var(--font);
+      color: var(--black); background: var(--white); transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--black); }
+    input[readonly], input:read-only { background: var(--grey-100); color: var(--grey-600); }
+    .form-hint { font-size: 11px; color: var(--grey-400); margin-top: 4px; }
+    .form-row  { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-acts { display: flex; gap: 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--grey-200); }
+
+    /* ============================================
+       ACTION BAR
+    ============================================ */
+    .action-bar {
+      background: var(--white); border: 1px solid var(--grey-200); border-radius: 6px;
+      padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    /* ============================================
+       SETTINGS LAYOUT
+    ============================================ */
+    .settings-grid { display: grid; grid-template-columns: 210px 1fr; gap: 20px; align-items: flex-start; }
+    .settings-sidebar { background: var(--white); border: 1px solid var(--grey-200); border-radius: 6px; overflow: hidden; }
+    .settings-nav { list-style: none; }
+    .settings-nav li a {
+      display: block; padding: 11px 15px; font-size: 12px; color: var(--grey-800);
+      text-decoration: none; border-bottom: 1px solid var(--grey-200); transition: background 0.1s;
+    }
+    .settings-nav li a:hover, .settings-nav li.active a { background: var(--grey-100); font-weight: 600; color: var(--black); }
+
+    /* ============================================
+       MISC UTILITIES
+    ============================================ */
+    .flex-b { display: flex; justify-content: space-between; align-items: center; }
+    .flex   { display: flex; align-items: center; }
+    .gap-8  { gap: 8px; }
+    .gap-12 { gap: 12px; }
+    .mb-4   { margin-bottom: 4px; }
+    .mb-8   { margin-bottom: 8px; }
+    .mb-16  { margin-bottom: 16px; }
+    .mb-20  { margin-bottom: 20px; }
+    .text-sm  { font-size: 12px; }
+    .text-xs  { font-size: 11px; }
+    .text-muted { color: var(--grey-400); }
+    .bold   { font-weight: 600; }
+    .mono   { font-family: var(--mono); }
+
+    .info-box {
+      background: var(--grey-100); border: 1px solid var(--grey-200);
+      border-radius: 5px; padding: 14px 18px; margin-bottom: 18px; font-size: 13px;
+    }
+    .iban-disp {
+      font-family: var(--mono); font-size: 14px; letter-spacing: 2px;
+      background: var(--grey-100); border: 1px solid var(--grey-200);
+      border-radius: 4px; padding: 9px 12px;
+    }
+    .tag-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tag {
+      padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+      background: var(--grey-100); border: 1px solid var(--grey-200); color: var(--grey-600); cursor: pointer;
+    }
+    .tag.on { background: var(--black); border-color: var(--black); color: var(--white); }
+
+    .divider { border: none; border-top: 1px solid var(--grey-200); margin: 24px 0; }
+    .pcard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px,1fr)); gap: 14px; margin-bottom: 18px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .tbl-scroll { overflow-x: auto; }
+
+    /* Map placeholder */
+    .map-ph {
+      background: var(--grey-200); border: 1px solid var(--grey-300); border-radius: 6px;
+      height: 280px; display: flex; align-items: center; justify-content: center;
+      color: var(--grey-400); font-size: 13px; margin-bottom: 16px;
+    }
+
+    /* ============================================
+       BURGER BUTTON (desktop: hidden)
+    ============================================ */
+    .burger {
+      display: none;
+      flex-direction: column; justify-content: center; align-items: center;
+      gap: 5px; width: 36px; height: 36px;
+      background: none; border: none; cursor: pointer;
+      margin-left: auto; flex-shrink: 0; padding: 4px;
+    }
+    .burger span {
+      display: block; width: 22px; height: 2px;
+      background: var(--white); border-radius: 2px;
+      transition: transform 0.22s ease, opacity 0.22s ease, width 0.22s ease;
+      transform-origin: center;
+    }
+    /* Animated X state */
+    .burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .burger.open span:nth-child(2) { opacity: 0; width: 0; }
+    .burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* ============================================
+       MOBILE NAV OVERLAY
+    ============================================ */
+    .mob-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45); z-index: 700;
+      opacity: 0; transition: opacity 0.22s ease;
+    }
+    .mob-overlay.open { opacity: 1; }
+
+    /* ── Drawer panel ── */
+    .mob-nav {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: min(320px, 88vw);
+      background: var(--white); z-index: 800;
+      display: flex; flex-direction: column;
+      transform: translateX(110%);
+      transition: transform 0.26s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: -8px 0 32px rgba(0,0,0,0.12);
+    }
+    .mob-nav.open { transform: translateX(0); }
+
+    /* Drawer header */
+    .mob-nav-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px;
+      background: var(--black);
+      flex-shrink: 0;
+    }
+    .mob-nav-user { display: flex; align-items: center; gap: 10px; }
+    .mob-nav-name { font-size: 13px; font-weight: 600; color: var(--white); line-height: 1.2; }
+    .mob-nav-role { font-size: 11px; color: var(--grey-400); }
+
+    .mob-close {
+      width: 32px; height: 32px; border: 1px solid var(--grey-600);
+      border-radius: 4px; background: none; color: var(--grey-300);
+      font-size: 16px; cursor: pointer; display: flex;
+      align-items: center; justify-content: center;
+      transition: border-color 0.15s, color 0.15s; flex-shrink: 0;
+    }
+    .mob-close:hover { border-color: var(--grey-300); color: var(--white); }
+
+    /* Quick actions strip */
+    .mob-quick {
+      display: flex; gap: 0; border-bottom: 1px solid var(--grey-200);
+      flex-shrink: 0;
+    }
+    .mob-quick-btn {
+      flex: 1; padding: 12px 8px; text-align: center;
+      font-size: 11px; font-weight: 600; color: var(--grey-600);
+      cursor: pointer; border: none; background: none;
+      border-right: 1px solid var(--grey-200);
+      transition: background 0.1s;
+    }
+    .mob-quick-btn:last-child { border-right: none; }
+    .mob-quick-btn:hover { background: var(--grey-100); color: var(--black); }
+    .mob-quick-btn .mob-icon { font-size: 16px; display: block; margin-bottom: 3px; }
+
+    /* Scrollable list */
+    .mob-nav-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+
+    /* L1 accordion item */
+    .mob-l1-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; padding: 14px 20px; text-align: left;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+      color: var(--black); cursor: pointer;
+      border: none; border-bottom: 1px solid var(--grey-200);
+      background: none; transition: background 0.1s;
+      user-select: none;
+    }
+    .mob-l1-btn:hover { background: var(--grey-100); }
+    .mob-l1-btn.direct { color: var(--black); }
+
+    .mob-caret {
+      font-size: 14px; color: var(--grey-400);
+      transition: transform 0.2s ease; flex-shrink: 0;
+    }
+    .mob-l1-btn.expanded .mob-caret { transform: rotate(90deg); }
+
+    /* L2 panel */
+    .mob-l2 {
+      display: none; background: var(--grey-100);
+      border-bottom: 1px solid var(--grey-200);
+    }
+    .mob-l2.open { display: block; }
+
+    .mob-l2-section { padding: 10px 0 6px; }
+    .mob-l2-title {
+      padding: 6px 20px 4px 20px;
+      font-size: 9px; font-weight: 700; letter-spacing: 1.2px;
+      text-transform: uppercase; color: var(--grey-400);
+    }
+    .mob-l2 a {
+      display: block; padding: 9px 20px;
+      font-size: 13px; color: var(--grey-800);
+      text-decoration: none; transition: background 0.1s;
+    }
+    .mob-l2 a.sub {
+      padding-left: 32px; font-size: 12px; color: var(--grey-600);
+    }
+    .mob-l2 a:hover, .mob-l2 a.sub:hover { background: var(--grey-200); color: var(--black); }
+
+    /* ============================================
+       RESPONSIVE BREAKPOINTS
+    ============================================ */
+    @media (max-width: 860px) {
+      /* Show burger, hide desktop nav & user area */
+      .burger      { display: flex; }
+      .primary-nav { display: none; }
+      .user-area   { display: none; }
+      .mob-overlay { display: block; }
+
+      /* Disable mega menus on touch (already hidden via pointer-events:none) */
+      .mega-menu { display: none !important; }
+
+      /* Logo loses the right border since nav is gone */
+      .logo { border-right: none; margin-right: 0; padding-right: 0; }
+
+      /* Reduce page padding */
+      .page-wrap { padding: 20px 16px; }
+
+      /* Stat cards: 2 per row */
+      .stats-row { grid-template-columns: 1fr 1fr; }
+
+      /* Charts: stack */
+      .charts-row { grid-template-columns: 1fr; }
+
+      /* Two-col / three-col → single col */
+      .row-2 { grid-template-columns: 1fr; }
+      .row-3 { grid-template-columns: 1fr; }
+
+      /* Settings: sidebar above content */
+      .settings-grid { grid-template-columns: 1fr; }
+
+      /* Form rows stack */
+      .form-row { grid-template-columns: 1fr; }
+
+      /* Form card: full width */
+      .form-card { max-width: 100%; }
+
+      /* Action bars: stack */
+      .action-bar { flex-direction: column; align-items: flex-start; gap: 10px; }
+
+      /* Table header: stack */
+      .table-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+
+      /* Page title smaller */
+      .page-title { font-size: 19px; }
+
+      /* Profile layout: stack */
+      [style*="grid-template-columns: 280px"] { grid-template-columns: 1fr !important; }
+
+      /* Pcard grid: 2 per row on mid */
+      .pcard-grid { grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); }
+
+      /* Card grid: single col on small */
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      /* Stat cards: 1 per row on very small */
+      .stats-row { grid-template-columns: 1fr; }
+
+      /* pcard grid: single col */
+      .pcard-grid { grid-template-columns: 1fr; }
+
+      /* Reduce font sizes slightly */
+      .stat-value { font-size: 22px; }
+      .page-title { font-size: 17px; }
+
+      /* Form actions stack */
+      .form-acts { flex-direction: column; }
+      .form-acts .btn { width: 100%; justify-content: center; }
+
+      /* Account balance smaller on mobile */
+      .acard-bal { font-size: 22px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ════════════════════════════════════════════════
+     HEADER
+════════════════════════════════════════════════ -->
+<header>
+  <div class="header-inner">
+    <button class="logo" type="button" onclick="go('home')">PIRAEUS</button>
+
+    <ul class="primary-nav" id="pnav">
+
+      <!-- ── 1. ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ ── -->
+      <li data-l1="products">
+        <button class="nav-btn" type="button">ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ <span class="caret">▾</span></button>
+        <div class="mega-menu cols">
+          <div class="mega-col">
+            <h3 class="mega-col-title">Λογαριασμοί</h3>
+            <ul class="mega-links">
+              <li><a href="#" onclick="go('accounts');return false">ΟΙ ΛΟΓΑΡΙΑΣΜΟΙ ΜΟΥ</a></li>
+              <li><a href="#" onclick="go('acc-detail');return false" class="sub">Καταθετικός Λογαριασμός</a></li>
+              <li><a href="#" onclick="go('acc-detail');return false" class="sub">Πειραιώς Αποδοχών</a></li>
+              <li><a href="#" onclick="go('acc-movements');return false" class="sub">Κινήσεις Λογαριασμών</a></li>
+              <li><a href="#" onclick="go('acc-new');return false" class="sub">Άνοιγμα Νέου Λογαριασμού</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h3 class="mega-col-title">Κάρτες</h3>
+            <ul class="mega-links">
+              <li><a href="#" onclick="go('cards');return false">ΟΙ ΚΑΡΤΕΣ ΜΟΥ</a></li>
+              <li><a href="#" onclick="go('card-prepaid');return false" class="sub">Prepaid Visa</a></li>
+              <li><a href="#" onclick="go('card-debit');return false" class="sub">Visa Debit</a></li>
+              <li><a href="#" onclick="go('cards');return false" class="sub">Έκδοση e-card</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h3 class="mega-col-title">Δάνεια & Προθεσμιακές</h3>
+            <ul class="mega-links">
+              <li><a href="#" onclick="go('deposits');return false">ΟΙ ΠΡΟΘΕΣΜΙΑΚΕΣ ΜΟΥ</a></li>
+              <li><a href="#" onclick="go('loans');return false">ΤΑ ΔΑΝΕΙΑ & ΟΙ ΧΟΡΗΓΗΣΕΙΣ</a></li>
+              <li><a href="#" onclick="go('loan-movements');return false" class="sub">Κινήσεις Δανείων</a></li>
+              <li><a href="#" onclick="go('loan-new');return false" class="sub">Νέο Δάνειο</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h3 class="mega-col-title">Επενδύσεις & Ασφάλειες</h3>
+            <ul class="mega-links">
+              <li><a href="#" onclick="go('investments');return false">ΟΙ ΕΠΕΝΔΥΣΕΙΣ ΜΟΥ</a></li>
+              <li><a href="#" onclick="go('invest-new');return false" class="sub">Νέα Επένδυση</a></li>
+              <li><a href="#" onclick="go('invest-docs');return false" class="sub">Ενημερωτικά Έγγραφα</a></li>
+              <li><a href="#" onclick="go('insurance');return false">ΟΙ ΑΣΦΑΛΕΙΕΣ ΜΟΥ</a></li>
+              <li><a href="#" onclick="go('insurance-new');return false" class="sub">Νέα Ασφάλιση</a></li>
+            </ul>
+          </div>
+        </div>
+      </li>
+
+      <!-- ── 2. ΣΥΝΑΛΛΑΓΕΣ ── -->
+      <li data-l1="transactions">
+        <button class="nav-btn" type="button">ΣΥΝΑΛΛΑΓΕΣ <span class="caret">▾</span></button>
+        <div class="mega-menu cols">
+          <div class="mega-col">
+            <h3 class="mega-col-title">Πληρωμές</h3>
+            <ul class="mega-links">
+              <li><a href="#" onclick="go('payments');return false">ΠΛΗΡΩΜΕΣ</a></li>
+              <li><a href="#" onclick="go('pay-rf');return false" class="sub">Πληρωμή με RF</a></li>
+              <li><a href="#" onclick="go('pay-loan');return false" class="sub">Πληρωμή Δανείου</a></li>
+              <li><a href="#" onclick="go('pay-credit');return false" class="sub">Πληρωμή Πιστωτικής</a></li>
+              <li><a href="#" onclick="go('pay-invoice');return false" class="sub">Πληρωμή Τιμολογίου</a></li>
+              <li><a href="#" onclick="go('payments');return false" class="sub">Παράβολα / Εργόσημα</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h3 class="mega-col-title">Μεταφορές</h3>
+            <ul class="mega-links">
+              <li><a href="#" onclick="go('transfers');return false">ΜΕΤΑΦΟΡΕΣ</a></li>
+              <li><a href="#" onclick="go('tr-internal');return false" class="sub">Μεταξύ Λογαριασμών</a></li>
+              <li><a href="#" onclick="go('tr-third');return false" class="sub">Σε Τρίτο Πειραιώς</a></li>
+              <li><a href="#" onclick="go('tr-other');return false" class="sub">Σε Άλλη Τράπεζα</a></li>
+              <li><a href="#" onclick="go('lefta');return false" class="sub">Λεφτά στο Λεπτό</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h3 class="mega-col-title">Ιστορικό & Υπηρεσίες</h3>
+            <ul class="mega-links">
+              <li><a href="#" onclick="go('standing-orders');return false">ΠΑΓΙΕΣ ΕΝΤΟΛΕΣ</a></li>
+              <li><a href="#" onclick="go('tx-history');return false">ΙΣΤΟΡΙΚΟ ΣΥΝΑΛΛΑΓΩΝ</a></li>
+              <li><a href="#" onclick="go('pay-save');return false">PAY &amp; SAVE</a></li>
+              <li><a href="#" onclick="go('iris');return false">IRIS PAYMENTS</a></li>
+            </ul>
+          </div>
+        </div>
+      </li>
+
+      <!-- ── 3. ΝΕΑ ΠΡΟΙΟΝΤΑ ── -->
+      <li data-l1="new-products">
+        <button class="nav-btn" type="button">ΝΕΑ ΠΡΟΙΟΝΤΑ <span class="caret">▾</span></button>
+        <div class="mega-menu cols">
+          <div class="mega-col">
+            <h3 class="mega-col-title">Λογαριασμοί & Καταθέσεις</h3>
+            <ul class="mega-links">
+              <li><a href="#" onclick="go('np-savings');return false">Μπορώ Αποταμιευτικός</a></li>
+              <li><a href="#" onclick="go('np-current');return false">Τρεχούμενος Λογαριασμός</a></li>
+              <li><a href="#" onclick="go('np-deposit-esg');return false">Προθεσμιακή ESG</a></li>
+              <li><a href="#" onclick="go('np-deposit-mega');return false">Προθεσμιακή MEGA</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h3 class="mega-col-title">Δάνεια & Κάρτες</h3>
+            <ul class="mega-links">
+              <li><a href="#" onclick="go('np-loan-home');return false">Green Στεγαστικό</a></li>
+              <li><a href="#" onclick="go('np-loan-personal');return false">Δάνειο στα Μέτρα Σου</a></li>
+              <li><a href="#" onclick="go('np-loan-consumer');return false">E-loan Καταναλωτικό</a></li>
+              <li><a href="#" onclick="go('np-card');return false">Νέα Κάρτα</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h3 class="mega-col-title">Επενδύσεις & Ασφάλειες</h3>
+            <ul class="mega-links">
+              <li><a href="#" onclick="go('np-invest');return false">1 Fund / Αμοιβαία / Optimum</a></li>
+              <li><a href="#" onclick="go('np-insurance');return false">Λύσεις Υγείας Gold</a></li>
+              <li><a href="#" onclick="go('np-insurance');return false">Focus in You</a></li>
+              <li><a href="#" onclick="go('np-insurance');return false">Smart Premium</a></li>
+            </ul>
+          </div>
+        </div>
+      </li>
+
+      <!-- ── 4. ΕΓΓΡΑΦΑ/ΑΙΤΗΣΕΙΣ ── -->
+      <li data-l1="documents">
+        <button class="nav-btn" type="button">ΕΓΓΡΑΦΑ/ΑΙΤΗΣΕΙΣ <span class="caret">▾</span></button>
+        <div class="mega-menu cols">
+          <div class="mega-col">
+            <h3 class="mega-col-title">Βεβαιώσεις & Αιτήσεις</h3>
+            <ul class="mega-links">
+              <li><a href="#" onclick="go('certificates');return false">ΒΕΒΑΙΩΣΕΙΣ &amp; ΑΙΤΗΣΕΙΣ</a></li>
+              <li><a href="#" onclick="go('certificates');return false" class="sub">Βεβαίωση Τήρησης Λογαριασμού</a></li>
+              <li><a href="#" onclick="go('certificates');return false" class="sub">Βεβαίωση Τόκων Καταθέσεων</a></li>
+              <li><a href="#" onclick="go('certificates');return false" class="sub">Βεβαίωση Εξόφλησης Δανείων</a></li>
+              <li><a href="#" onclick="go('certificates');return false" class="sub">Ιστορικό Αιτήσεων</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h3 class="mega-col-title">Έγγραφα & Υπηρεσίες</h3>
+            <ul class="mega-links">
+              <li><a href="#" onclick="go('remote-signing');return false">REMOTE SIGNING</a></li>
+              <li><a href="#" onclick="go('remote-signing');return false" class="sub">Διαχείριση Εγγράφων</a></li>
+              <li><a href="#" onclick="go('remote-signing');return false" class="sub">Προσωπικά Πιστοποιητικά</a></li>
+              <li><a href="#" onclick="go('send-docs');return false">ΑΠΟΣΤΟΛΗ ΕΓΓΡΑΦΩΝ</a></li>
+              <li><a href="#" onclick="go('service-contracts');return false">ΣΥΜΒΑΣΕΙΣ ΥΠΗΡΕΣΙΩΝ</a></li>
+            </ul>
+          </div>
+        </div>
+      </li>
+
+      <!-- ── 5. ΡΥΘΜΙΣΕΙΣ ── -->
+      <li data-l1="settings">
+        <button class="nav-btn" type="button">ΡΥΘΜΙΣΕΙΣ <span class="caret">▾</span></button>
+        <div class="mega-menu cols">
+          <div class="mega-col">
+            <h3 class="mega-col-title">Ρυθμίσεις Προιόντων</h3>
+            <ul class="mega-links">
+              <li><a href="#" onclick="go('s-products');return false">ΡΥΘΜΙΣΕΙΣ ΠΡΟΙΟΝΤΩΝ</a></li>
+              <li><a href="#" onclick="go('s-iris');return false" class="sub">Διαχείριση IRIS</a></li>
+              <li><a href="#" onclick="go('s-alerts');return false" class="sub">Piraeus Alerts</a></li>
+              <li><a href="#" onclick="go('s-limits');return false" class="sub">Διαχείριση Ορίων</a></li>
+              <li><a href="#" onclick="go('pay-save');return false" class="sub">PAY &amp; SAVE</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h3 class="mega-col-title">Ασφάλεια</h3>
+            <ul class="mega-links">
+              <li><a href="#" onclick="go('s-security');return false">ΡΥΘΜΙΣΕΙΣ ΑΣΦΑΛΕΙΑΣ</a></li>
+              <li><a href="#" onclick="go('s-password');return false" class="sub">Αλλαγή Password</a></li>
+              <li><a href="#" onclick="go('s-trusted');return false" class="sub">Εμπιστοί Δικαιούχοι</a></li>
+              <li><a href="#" onclick="go('s-devices');return false" class="sub">Φορητές Συσκευές</a></li>
+              <li><a href="#" onclick="go('s-pin');return false" class="sub">Extra PIN</a></li>
+            </ul>
+          </div>
+        </div>
+      </li>
+
+      <!-- ── 6. SUPPORT ── -->
+      <li data-l1="support">
+        <button class="nav-btn" type="button">SUPPORT <span class="caret">▾</span></button>
+        <div class="mega-menu">
+          <ul class="mega-links">
+            <li><a href="#" onclick="go('find-branch');return false">ΕΥΡΕΣΗ ΚΑΤΑΣΤΗΜΑΤΟΣ &amp; ΑΤΜ</a></li>
+            <li><a href="#" onclick="go('appointments');return false">ΤΑ ΡΑΝΤΕΒΟΥ ΜΟΥ</a></li>
+            <li><a href="#" onclick="go('fx-rates');return false">ΤΙΜΕΣ ΣΥΝΑΛΛΑΓΜΑΤΟΣ</a></li>
+            <li><a href="#" onclick="go('econ-analysis');return false">ΟΙΚΟΝΟΜΙΚΕΣ ΑΝΑΛΥΣΕΙΣ</a></li>
+            <li><a href="#" onclick="go('iban-calc');return false">ΥΠΟΛΟΓΙΣΤΗΣ IBAN</a></li>
+            <li><a href="#" onclick="go('videos');return false">ΕΝΗΜΕΡΩΤΙΚΑ VIDEO</a></li>
+            <li><a href="#" onclick="go('contact');return false">ΤΗΛΕΦΩΝΟ &amp; EMAIL ΕΠΙΚΟΙΝΩΝΙΑΣ</a></li>
+          </ul>
+        </div>
+      </li>
+
+      <!-- ── 7. YELLOWS ── -->
+      <li data-l1="yellows">
+        <button class="nav-btn" type="button" onclick="go('yellows')">YELLOWS</button>
+      </li>
+
+    </ul><!-- /primary-nav -->
+
+    <!-- User area (desktop) -->
+    <div class="user-area">
+      <button class="icon-btn" type="button" title="Μηνύματα">✉</button>
+      <button class="icon-btn" type="button" title="Ειδοποιήσεις">🔔</button>
+      <button class="user-chip" type="button" onclick="go('profile')">
+        <span class="user-avatar">ΓΠ</span>
+        <span>
+          <span class="user-name">Γ. Παπαδόπουλος</span>
+          <span class="user-role">Personal Banking</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- Burger button (mobile only) -->
+    <button class="burger" id="burger" onclick="openMob()" aria-label="Μενού">
+      <span></span><span></span><span></span>
+    </button>
+
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════════════
+     MOBILE NAV
+════════════════════════════════════════════════ -->
+<div class="mob-overlay" id="mob-overlay" onclick="closeMob()"></div>
+
+<nav class="mob-nav" id="mob-nav" aria-label="Mobile Navigation">
+
+  <!-- Drawer header -->
+  <div class="mob-nav-header">
+    <div class="mob-nav-user">
+      <div class="user-avatar">ΓΠ</div>
+      <div>
+        <div class="mob-nav-name">Γεώργιος Παπαδόπουλος</div>
+        <div class="mob-nav-role">Personal Banking</div>
+      </div>
+    </div>
+    <button class="mob-close" onclick="closeMob()">✕</button>
+  </div>
+
+  <!-- Quick-action strip -->
+  <div class="mob-quick">
+    <button class="mob-quick-btn" onclick="go('tx-history');closeMob()">
+      <span class="mob-icon">↕</span>Ιστορικό
+    </button>
+    <button class="mob-quick-btn" onclick="go('transfers');closeMob()">
+      <span class="mob-icon">→</span>Μεταφορά
+    </button>
+    <button class="mob-quick-btn" onclick="go('payments');closeMob()">
+      <span class="mob-icon">₩</span>Πληρωμή
+    </button>
+    <button class="mob-quick-btn" onclick="go('profile');closeMob()">
+      <span class="mob-icon">◯</span>Προφίλ
+    </button>
+  </div>
+
+  <!-- Accordion nav body -->
+  <div class="mob-nav-body">
+
+    <!-- L1: ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ -->
+    <div>
+      <button class="mob-l1-btn" type="button" onclick="toggleMobL1(this)">
+        ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ <span class="mob-caret">›</span>
+      </button>
+      <div class="mob-l2">
+        <div class="mob-l2-section">
+          <h3 class="mob-l2-title">Λογαριασμοί</h3>
+          <a href="#" onclick="go('accounts');closeMob();return false">ΟΙ ΛΟΓΑΡΙΑΣΜΟΙ ΜΟΥ</a>
+          <a href="#" onclick="go('acc-movements');closeMob();return false" class="sub">Κινήσεις Λογαριασμών</a>
+          <a href="#" onclick="go('acc-new');closeMob();return false" class="sub">Άνοιγμα Νέου Λογαριασμού</a>
+        </div>
+        <div class="mob-l2-section">
+          <h3 class="mob-l2-title">Κάρτες</h3>
+          <a href="#" onclick="go('cards');closeMob();return false">ΟΙ ΚΑΡΤΕΣ ΜΟΥ</a>
+          <a href="#" onclick="go('card-debit');closeMob();return false" class="sub">Visa Debit</a>
+          <a href="#" onclick="go('card-prepaid');closeMob();return false" class="sub">Prepaid Visa</a>
+        </div>
+        <div class="mob-l2-section">
+          <h3 class="mob-l2-title">Δάνεια & Προθεσμιακές</h3>
+          <a href="#" onclick="go('deposits');closeMob();return false">ΟΙ ΠΡΟΘΕΣΜΙΑΚΕΣ ΜΟΥ</a>
+          <a href="#" onclick="go('loans');closeMob();return false">ΤΑ ΔΑΝΕΙΑ & ΟΙ ΧΟΡΗΓΗΣΕΙΣ</a>
+          <a href="#" onclick="go('loan-movements');closeMob();return false" class="sub">Κινήσεις Δανείων</a>
+        </div>
+        <div class="mob-l2-section">
+          <h3 class="mob-l2-title">Επενδύσεις & Ασφάλειες</h3>
+          <a href="#" onclick="go('investments');closeMob();return false">ΟΙ ΕΠΕΝΔΥΣΕΙΣ ΜΟΥ</a>
+          <a href="#" onclick="go('insurance');closeMob();return false">ΟΙ ΑΣΦΑΛΕΙΕΣ ΜΟΥ</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- L1: ΣΥΝΑΛΛΑΓΕΣ -->
+    <div>
+      <button class="mob-l1-btn" type="button" onclick="toggleMobL1(this)">
+        ΣΥΝΑΛΛΑΓΕΣ <span class="mob-caret">›</span>
+      </button>
+      <div class="mob-l2">
+        <div class="mob-l2-section">
+          <h3 class="mob-l2-title">Πληρωμές</h3>
+          <a href="#" onclick="go('payments');closeMob();return false">ΠΛΗΡΩΜΕΣ</a>
+          <a href="#" onclick="go('pay-rf');closeMob();return false" class="sub">Πληρωμή με RF</a>
+          <a href="#" onclick="go('pay-loan');closeMob();return false" class="sub">Πληρωμή Δανείου</a>
+          <a href="#" onclick="go('pay-credit');closeMob();return false" class="sub">Πληρωμή Πιστωτικής</a>
+          <a href="#" onclick="go('pay-invoice');closeMob();return false" class="sub">Πληρωμή Τιμολογίου</a>
+        </div>
+        <div class="mob-l2-section">
+          <h3 class="mob-l2-title">Μεταφορές</h3>
+          <a href="#" onclick="go('transfers');closeMob();return false">ΜΕΤΑΦΟΡΕΣ</a>
+          <a href="#" onclick="go('tr-internal');closeMob();return false" class="sub">Μεταξύ Λογαριασμών</a>
+          <a href="#" onclick="go('tr-third');closeMob();return false" class="sub">Σε Τρίτο Πειραιώς</a>
+          <a href="#" onclick="go('tr-other');closeMob();return false" class="sub">Σε Άλλη Τράπεζα</a>
+          <a href="#" onclick="go('lefta');closeMob();return false" class="sub">Λεφτά στο Λεπτό</a>
+        </div>
+        <div class="mob-l2-section">
+          <h3 class="mob-l2-title">Ιστορικό & Υπηρεσίες</h3>
+          <a href="#" onclick="go('standing-orders');closeMob();return false">ΠΑΓΙΕΣ ΕΝΤΟΛΕΣ</a>
+          <a href="#" onclick="go('tx-history');closeMob();return false">ΙΣΤΟΡΙΚΟ ΣΥΝΑΛΛΑΓΩΝ</a>
+          <a href="#" onclick="go('pay-save');closeMob();return false">PAY &amp; SAVE</a>
+          <a href="#" onclick="go('iris');closeMob();return false">IRIS PAYMENTS</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- L1: ΝΕΑ ΠΡΟΙΟΝΤΑ -->
+    <div>
+      <button class="mob-l1-btn" type="button" onclick="toggleMobL1(this)">
+        ΝΕΑ ΠΡΟΙΟΝΤΑ <span class="mob-caret">›</span>
+      </button>
+      <div class="mob-l2">
+        <div class="mob-l2-section">
+          <h3 class="mob-l2-title">Λογαριασμοί & Καταθέσεις</h3>
+          <a href="#" onclick="go('np-savings');closeMob();return false">Μπορώ Αποταμιευτικός</a>
+          <a href="#" onclick="go('np-deposit-esg');closeMob();return false">Προθεσμιακή ESG</a>
+          <a href="#" onclick="go('np-deposit-mega');closeMob();return false">Προθεσμιακή MEGA</a>
+        </div>
+        <div class="mob-l2-section">
+          <h3 class="mob-l2-title">Δάνεια & Κάρτες</h3>
+          <a href="#" onclick="go('np-loan-home');closeMob();return false">Green Στεγαστικό</a>
+          <a href="#" onclick="go('np-loan-personal');closeMob();return false">Δάνειο στα Μέτρα Σου</a>
+          <a href="#" onclick="go('np-card');closeMob();return false">Νέα Κάρτα</a>
+        </div>
+        <div class="mob-l2-section">
+          <h3 class="mob-l2-title">Επενδύσεις & Ασφάλειες</h3>
+          <a href="#" onclick="go('np-invest');closeMob();return false">1 Fund / Αμοιβαία / Optimum</a>
+          <a href="#" onclick="go('np-insurance');closeMob();return false">Λύσεις Υγείας Gold</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- L1: ΕΓΓΡΑΦΑ/ΑΙΤΗΣΕΙΣ -->
+    <div>
+      <button class="mob-l1-btn" type="button" onclick="toggleMobL1(this)">
+        ΕΓΓΡΑΦΑ / ΑΙΤΗΣΕΙΣ <span class="mob-caret">›</span>
+      </button>
+      <div class="mob-l2">
+        <div class="mob-l2-section">
+          <a href="#" onclick="go('certificates');closeMob();return false">ΒΕΒΑΙΩΣΕΙΣ &amp; ΑΙΤΗΣΕΙΣ</a>
+          <a href="#" onclick="go('remote-signing');closeMob();return false">REMOTE SIGNING</a>
+          <a href="#" onclick="go('send-docs');closeMob();return false">ΑΠΟΣΤΟΛΗ ΕΓΓΡΑΦΩΝ</a>
+          <a href="#" onclick="go('service-contracts');closeMob();return false">ΣΥΜΒΑΣΕΙΣ ΥΠΗΡΕΣΙΩΝ</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- L1: ΡΥΘΜΙΣΕΙΣ -->
+    <div>
+      <button class="mob-l1-btn" type="button" onclick="toggleMobL1(this)">
+        ΡΥΘΜΙΣΕΙΣ <span class="mob-caret">›</span>
+      </button>
+      <div class="mob-l2">
+        <div class="mob-l2-section">
+          <h3 class="mob-l2-title">Ρυθμίσεις Προιόντων</h3>
+          <a href="#" onclick="go('s-products');closeMob();return false">Ρυθμίσεις Προιόντων</a>
+          <a href="#" onclick="go('s-iris');closeMob();return false" class="sub">Διαχείριση IRIS</a>
+          <a href="#" onclick="go('s-alerts');closeMob();return false" class="sub">Piraeus Alerts</a>
+          <a href="#" onclick="go('s-limits');closeMob();return false" class="sub">Διαχείριση Ορίων</a>
+        </div>
+        <div class="mob-l2-section">
+          <h3 class="mob-l2-title">Ασφάλεια</h3>
+          <a href="#" onclick="go('s-security');closeMob();return false">Ρυθμίσεις Ασφαλείας</a>
+          <a href="#" onclick="go('s-password');closeMob();return false" class="sub">Αλλαγή Password</a>
+          <a href="#" onclick="go('s-trusted');closeMob();return false" class="sub">Εμπιστοί Δικαιούχοι</a>
+          <a href="#" onclick="go('s-devices');closeMob();return false" class="sub">Φορητές Συσκευές</a>
+          <a href="#" onclick="go('s-pin');closeMob();return false" class="sub">Extra PIN</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- L1: SUPPORT -->
+    <div>
+      <button class="mob-l1-btn" type="button" onclick="toggleMobL1(this)">
+        SUPPORT <span class="mob-caret">›</span>
+      </button>
+      <div class="mob-l2">
+        <div class="mob-l2-section">
+          <a href="#" onclick="go('find-branch');closeMob();return false">Εύρεση Καταστήματος &amp; ΑΤΜ</a>
+          <a href="#" onclick="go('appointments');closeMob();return false">Τα Ραντεβού Μου</a>
+          <a href="#" onclick="go('fx-rates');closeMob();return false">Τιμές Συναλλάγματος</a>
+          <a href="#" onclick="go('econ-analysis');closeMob();return false">Οικονομικές Αναλύσεις</a>
+          <a href="#" onclick="go('iban-calc');closeMob();return false">Υπολογιστής IBAN</a>
+          <a href="#" onclick="go('videos');closeMob();return false">Ενημερωτικά Video</a>
+          <a href="#" onclick="go('contact');closeMob();return false">Τηλέφωνο &amp; Email</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- L1: YELLOWS (direct link) -->
+    <div>
+      <button class="mob-l1-btn direct" type="button" onclick="go('yellows');closeMob()">
+        YELLOWS
+      </button>
+    </div>
+
+  </div><!-- /mob-nav-body -->
+</nav>
+
+<!-- ════════════════════════════════════════════════
+     MAIN CONTENT
+════════════════════════════════════════════════ -->
+<main id="content"></main>
+
+<script>
+/* =====================================================
+   ROUTING
+===================================================== */
+let cur = null;
+
+function go(id) {
+  cur = id;
+  const el = document.getElementById('content');
+  // Fade out, swap content, fade in
+  el.style.transition = 'opacity 0.12s ease';
+  el.style.opacity = '0';
+  setTimeout(() => {
+    const fn = P[id] || P.home;
+    el.innerHTML = fn();
+    window.scrollTo(0, 0);
+    setActive(id);
+    el.style.opacity = '1';
+  }, 110);
+}
+
+const L1MAP = {
+  accounts:'products', 'acc-detail':'products', 'acc-movements':'products', 'acc-new':'products',
+  cards:'products', 'card-prepaid':'products', 'card-debit':'products',
+  deposits:'products', loans:'products', 'loan-movements':'products', 'loan-new':'products',
+  investments:'products', 'invest-new':'products', 'invest-docs':'products',
+  insurance:'products', 'insurance-new':'products',
+
+  payments:'transactions', 'pay-rf':'transactions', 'pay-loan':'transactions',
+  'pay-credit':'transactions', 'pay-invoice':'transactions',
+  transfers:'transactions', 'tr-internal':'transactions', 'tr-third':'transactions',
+  'tr-other':'transactions', lefta:'transactions', 'standing-orders':'transactions',
+  'tx-history':'transactions', 'pay-save':'transactions', iris:'transactions',
+
+  'np-savings':'new-products', 'np-current':'new-products', 'np-deposit-esg':'new-products',
+  'np-deposit-mega':'new-products', 'np-loan-home':'new-products', 'np-loan-personal':'new-products',
+  'np-loan-consumer':'new-products', 'np-card':'new-products', 'np-invest':'new-products',
+  'np-insurance':'new-products',
+
+  certificates:'documents', 'remote-signing':'documents', 'send-docs':'documents',
+  'service-contracts':'documents',
+
+  's-products':'settings', 's-iris':'settings', 's-alerts':'settings', 's-limits':'settings',
+  's-security':'settings', 's-password':'settings', 's-trusted':'settings',
+  's-devices':'settings', 's-pin':'settings', 's-third':'settings',
+
+  'find-branch':'support', appointments:'support', 'fx-rates':'support',
+  'econ-analysis':'support', 'iban-calc':'support', videos:'support', contact:'support',
+};
+
+function setActive(id) {
+  document.querySelectorAll('#pnav > li').forEach(li => li.classList.remove('active'));
+  const l1 = L1MAP[id];
+  if (l1) {
+    const li = document.querySelector(`#pnav > li[data-l1="${l1}"]`);
+    if (li) li.classList.add('active');
+  }
+  if (id === 'yellows') {
+    const li = document.querySelector('#pnav > li[data-l1="yellows"]');
+    if (li) li.classList.add('active');
+  }
+}
+
+/* =====================================================
+   HELPERS
+===================================================== */
+function bc(items) {
+  let s = `<nav class="breadcrumb" aria-label="Breadcrumb"><span onclick="go('home')">Home</span>`;
+  items.forEach((it, i) => {
+    s += `<span class="sep">/</span>`;
+    if (i === items.length - 1) s += `<span class="cur">${it.l}</span>`;
+    else s += `<span onclick="go('${it.p}')">${it.l}</span>`;
+  });
+  return s + `</nav>`;
+}
+
+function ph(title, sub) {
+  return `<h1 class="page-title">${title}</h1>${sub ? `<p class="page-subtitle">${sub}</p>` : '<p class="page-subtitle" aria-hidden="true">&nbsp;</p>'}`;
+}
+
+function txRow(date, desc, amt, type, status) {
+  const pre = type === 'cr' ? '+' : '−';
+  const bc  = status === 'Ολοκληρώθηκε' ? 'b-dark' : 'b-grey';
+  return `<tr>
+    <td class="mono text-xs">${date}</td>
+    <td>${desc}</td>
+    <td class="mono text-xs">${pre} ${amt}</td>
+    <td><span class="badge ${bc}">${status}</span></td>
+  </tr>`;
+}
+
+function settingsSidebar(active) {
+  const items = [
+    ['s-products','Ρυθμίσεις Προιόντων'],['s-iris','Διαχείριση IRIS'],
+    ['s-alerts','Piraeus Alerts'],['s-limits','Διαχείριση Ορίων'],
+    ['s-security','Ρυθμίσεις Ασφαλείας'],['s-password','Αλλαγή Password'],
+    ['s-trusted','Εμπιστοί Δικαιούχοι'],['s-devices','Φορητές Συσκευές'],['s-pin','Extra PIN'],
+  ];
+  return `<div class="settings-sidebar"><ul class="settings-nav">
+    ${items.map(([id,lbl]) => `<li class="${active===id?'active':''}"><a href="#" onclick="go('${id}');return false">${lbl}</a></li>`).join('')}
+  </ul></div>`;
+}
+
+/* =====================================================
+   PAGES
+===================================================== */
+const P = {
+
+/* ─────────────── HOME / DASHBOARD ─────────────── */
+home: () => `<div class="page-wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><span class="cur">Home</span></nav>
+  <div class="flex-b mb-16">
+    <div>${ph('Καλημέρα, Γεώργιε','Σύνοψη λογαριασμών — Πέμπτη 5 Μαρτίου 2026')}</div>
+    <button class="btn btn-p" onclick="go('transfers')">+ Νέα Μεταφορά</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Σύνολο Καταθέσεων</div>
+      <div class="stat-value">€ 18.430</div>
+      <div class="stat-delta">↑ 2,4% τελευταίος μήνας</div>
+    </div>
+    <div class="stat-card dark">
+      <div class="stat-label">Ενεργές Κάρτες</div>
+      <div class="stat-value">3</div>
+      <div class="stat-delta">Debit · Prepaid · e-card</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Δάνεια — Υπόλοιπο Οφειλής</div>
+      <div class="stat-value">€ 54.200</div>
+      <div class="stat-delta">↓ 0,8% τελευταίος μήνας</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Επενδύσεις</div>
+      <div class="stat-value">€ 6.750</div>
+      <div class="stat-delta">↑ 1,2% τελευταίος μήνας</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Yellows Points</div>
+      <div class="stat-value">1.240</div>
+      <div class="stat-delta">↑ 34 pts τελευταία εβδομάδα</div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="flex-b mb-8">
+        <h2 class="chart-title">Κινήσεις Λογαριασμού — Μάρτιος 2026</h2>
+        <span class="text-xs text-muted">Τελευταίες 30 ημέρες</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag on">Χρεώσεις</span><span class="tag">Πιστώσεις</span>
+      </div>
+      <div class="chart-bars">
+        ${[55,30,72,45,88,60,40,95,50,70,35,65,80,42,56,75,90,48,62,85,38,70,55,45,80,60,95,40,72,65]
+          .map((h,i)=>`<div class="bar ${i%2===0?'':'lt'}" style="height:${h}%"></div>`).join('')}
+      </div>
+      <div class="flex-b" style="margin-top:6px">
+        <span class="text-xs text-muted">■ Χρεώσεις</span>
+        <span class="text-xs text-muted">■ Πιστώσεις</span>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h2 class="chart-title">Κατανομή Δαπανών</h2>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+        ${[['Αγορές','38%',38],['Λογαριασμοί','24%',24],['Εστίαση','18%',18],['Μεταφορές','12%',12],['Άλλα','8%',8]]
+          .map(([l,p,w])=>`<div>
+            <div class="flex-b text-xs mb-4"><span>${l}</span><span class="text-muted">${p}</span></div>
+            <div style="height:4px;background:var(--grey-200);border-radius:2px">
+              <div style="width:${w}%;height:100%;background:var(--black);border-radius:2px"></div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <h2 class="table-title">Πρόσφατες Συναλλαγές</h2>
+      <button class="btn btn-o btn-sm" onclick="go('tx-history')">Όλες →</button>
+    </div>
+    <div class="tbl-scroll"><table>
+      <thead><tr><th>Ημερομηνία</th><th>Περιγραφή</th><th>Ποσό</th><th>Κατάσταση</th></tr></thead>
+      <tbody>
+        ${txRow('04/03/2026','Μισθός — ΑΒΓ ΑΕ','2.450,00 €','cr','Ολοκληρώθηκε')}
+        ${txRow('04/03/2026','ΕΛΤΑ Courier','12,50 €','db','Ολοκληρώθηκε')}
+        ${txRow('03/03/2026','ΔΕΗ — Λογαριασμός','94,30 €','db','Ολοκληρώθηκε')}
+        ${txRow('02/03/2026','Sklavenitis','67,15 €','db','Ολοκληρώθηκε')}
+        ${txRow('01/03/2026','Μεταφορά σε Ν. Παπαδόπουλο','200,00 €','db','Ολοκληρώθηκε')}
+        ${txRow('28/02/2026','Netflix Subscription','13,99 €','db','Ολοκληρώθηκε')}
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="row-2">
+    <div class="table-card">
+      <div class="table-header"><h2 class="table-title">Γρήγορες Ενέργειες</h2></div>
+      <div style="padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:7px">
+        ${[['→ Μεταφορά','transfers'],['→ Πληρωμή','payments'],['→ Ιστορικό','tx-history'],
+           ['→ Βεβαίωση','certificates'],['→ IRIS','iris'],['→ Ραντεβού','appointments']]
+          .map(([l,p])=>`<button class="btn btn-o" onclick="go('${p}')">${l}</button>`).join('')}
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-header"><h2 class="table-title">Ενημερώσεις</h2></div>
+      <div style="padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div class="info-box" style="margin:0">
+          <div class="bold mb-4">Νέο Αποταμιευτικό ESG</div>
+          <div class="text-xs text-muted">3,8% ετήσιο. Ανοίξτε online έως 30/3/2026</div>
+          <button class="btn btn-o btn-sm" style="margin-top:8px" onclick="go('np-deposit-esg')">Μάθετε περισσότερα</button>
+        </div>
+        <div class="info-box" style="margin:0">
+          <div class="bold mb-4">Yellows: Νέα Προσφορά</div>
+          <div class="text-xs text-muted">500 πόντοι = 5€ σε καταστήματα-εταίρους</div>
+          <button class="btn btn-o btn-sm" style="margin-top:8px" onclick="go('yellows')">Εξαργύρωση</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── ACCOUNTS ─────────────── */
+accounts: () => `<div class="page-wrap">
+  ${bc([{l:'ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ',p:'accounts'},{l:'ΟΙ ΛΟΓΑΡΙΑΣΜΟΙ ΜΟΥ'}])}
+  ${ph('ΟΙ ΛΟΓΑΡΙΑΣΜΟΙ ΜΟΥ','3 ενεργοί λογαριασμοί')}
+  <div class="card-grid">
+    ${[{type:'ΠΕΙΡΑΙΩΣ ΑΠΟΔΟΧΩΝ',num:'GR28 0172 0140 0050 1422 1234 567',bal:'2.847,32',cur:'EUR'},
+       {type:'ΚΑΤΑΘΕΤΙΚΟΣ ΛΟΓΑΡΙΑΣΜΟΣ',num:'GR49 0172 0140 0050 1422 9876 543',bal:'15.582,68',cur:'EUR'},
+       {type:'ΑΦΟΡΟΛΟΓΗΤΟ (αφορολόγητο)',num:'GR71 0172 0140 0050 1422 1111 222',bal:'0,00',cur:'EUR'}]
+      .map(a => `<div class="acard">
+        <div class="acard-head"><div class="acard-type">${a.type}</div><span class="badge b-grey">Ενεργός</span></div>
+        <div class="acard-num">${a.num}</div>
+        <div class="acard-bal">${a.bal}</div>
+        <div class="acard-cur">${a.cur}</div>
+        <div class="acard-acts">
+          <button class="btn btn-p btn-sm" onclick="go('acc-movements')">Κινήσεις</button>
+          <button class="btn btn-o btn-sm" onclick="go('tr-internal')">Μεταφορά</button>
+          <button class="btn btn-o btn-sm" onclick="go('certificates')">Βεβαίωση</button>
+        </div>
+      </div>`).join('')}
+  </div>
+  <div class="action-bar">
+    <span class="text-sm">Αθροιστικό Υπόλοιπο: <strong>€ 18.430,00</strong></span>
+    <div class="flex gap-8">
+      <button class="btn btn-o btn-sm" onclick="go('acc-movements')">Κινήσεις Λογαριασμών</button>
+      <button class="btn btn-p btn-sm" onclick="go('acc-new')">+ Νέος Λογαριασμός</button>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── ACCOUNT MOVEMENTS ─────────────── */
+'acc-movements': () => `<div class="page-wrap">
+  ${bc([{l:'ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ',p:'accounts'},{l:'ΟΙ ΛΟΓΑΡΙΑΣΜΟΙ ΜΟΥ',p:'accounts'},{l:'ΚΙΝΗΣΕΙΣ ΛΟΓΑΡΙΑΣΜΟΥ'}])}
+  ${ph('ΚΙΝΗΣΕΙΣ ΛΟΓΑΡΙΑΣΜΟΥ','Πειραιώς Αποδοχών — GR28 0172 0140 0050 1422 1234 567')}
+  <div class="action-bar">
+    <div class="flex gap-8">
+      <input type="date" value="2026-02-01" style="width:auto;padding:6px 9px;font-size:12px">
+      <input type="date" value="2026-03-05" style="width:auto;padding:6px 9px;font-size:12px">
+      <button class="btn btn-p btn-sm">Αναζήτηση</button>
+    </div>
+    <div class="flex gap-8">
+      <button class="btn btn-o btn-sm">📧 Αποστολή</button>
+      <button class="btn btn-o btn-sm">⬇ Εξαγωγή</button>
+    </div>
+  </div>
+  <div class="table-card"><div class="table-header">
+    <h2 class="table-title">Κινήσεις Φεβρουαρίου — Μαρτίου 2026</h2>
+    <span class="text-xs text-muted">32 εγγραφές</span>
+  </div>
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>Ημερομηνία</th><th>Αιτιολογία</th><th>Χρέωση</th><th>Πίστωση</th><th>Υπόλοιπο</th></tr></thead>
+    <tbody>
+      ${[['04/03','Μισθός ΑΒΓ ΑΕ','','2.450,00','2.847,32'],
+         ['04/03','ΕΛΤΑ Courier','12,50','','397,32'],
+         ['03/03','ΔΕΗ Λογαριασμός','94,30','','409,82'],
+         ['02/03','Sklavenitis','67,15','','504,12'],
+         ['01/03','Μεταφορά σε Ν. Παπαδόπουλο','200,00','','571,27'],
+         ['28/02','Netflix','13,99','','771,27'],
+         ['28/02','Μισθός ΑΒΓ ΑΕ','','2.450,00','785,26'],
+         ['25/02','ΕΥΔΑΠ — Νερό','32,40','','(1.664,74)']]
+        .map(([d,desc,deb,cred,bal])=>`<tr>
+          <td class="mono text-xs">${d}/2026</td>
+          <td>${desc}</td>
+          <td class="mono text-xs">${deb?deb+' €':''}</td>
+          <td class="mono text-xs">${cred?cred+' €':''}</td>
+          <td class="mono text-xs">${bal} €</td>
+        </tr>`).join('')}
+    </tbody>
+  </table></div></div>
+</div>`,
+
+/* ─────────────── ACCOUNT DETAIL ─────────────── */
+'acc-detail': () => `<div class="page-wrap">
+  ${bc([{l:'ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ',p:'accounts'},{l:'ΟΙ ΛΟΓΑΡΙΑΣΜΟΙ ΜΟΥ',p:'accounts'},{l:'ΚΑΤΑΘΕΤΙΚΟΣ ΛΟΓΑΡΙΑΣΜΟΣ'}])}
+  ${ph('ΚΑΤΑΘΕΤΙΚΟΣ ΛΟΓΑΡΙΑΣΜΟΣ','GR49 0172 0140 0050 1422 9876 543')}
+  <div class="row-2 mb-16">
+    <div class="table-card">
+      <div class="table-header"><h2 class="table-title">Στοιχεία Λογαριασμού</h2></div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:11px">
+        ${[['IBAN','GR49 0172 0140 0050 1422 9876 543'],['Τύπος','Καταθετικός Λογαριασμός'],
+           ['Νόμισμα','EUR'],['Κατάσταση','Ενεργός'],['Ημ. Άνοιγματος','15/06/2019'],['Επιτόκιο','0,01% ετήσιο']]
+          .map(([k,v])=>`<div class="flex-b"><span class="text-xs text-muted">${k}</span><span class="text-sm bold">${v}</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-header"><h2 class="table-title">Υπόλοιπα</h2></div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:11px">
+        ${[['Τρέχον Υπόλοιπο','€ 15.582,68'],['Διαθέσιμο','€ 15.582,68'],['Δεσμευμένο','€ 0,00'],['Χθεσινό Υπόλοιπο','€ 15.582,68']]
+          .map(([k,v])=>`<div class="flex-b"><span class="text-xs text-muted">${k}</span><span class="text-sm bold">${v}</span></div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="flex gap-8">
+    <button class="btn btn-p" onclick="go('acc-movements')">Κινήσεις</button>
+    <button class="btn btn-o" onclick="go('tr-internal')">Μεταφορά</button>
+    <button class="btn btn-o" onclick="go('certificates')">Βεβαίωση</button>
+    <button class="btn btn-o">Αντίγραφα</button>
+    <button class="btn btn-o" onclick="go('s-alerts')">ALERTS</button>
+  </div>
+</div>`,
+
+/* ─────────────── NEW ACCOUNT ─────────────── */
+'acc-new': () => `<div class="page-wrap">
+  ${bc([{l:'ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ',p:'accounts'},{l:'ΟΙ ΛΟΓΑΡΙΑΣΜΟΙ ΜΟΥ',p:'accounts'},{l:'ΑΝΟΙΓΜΑ ΝΕΟΥ ΛΟΓΑΡΙΑΣΜΟΥ'}])}
+  ${ph('ΑΝΟΙΓΜΑ ΝΕΟΥ ΛΟΓΑΡΙΑΣΜΟΥ')}
+  <div class="pcard-grid" style="max-width:700px">
+    ${[['Τρεχούμενος','Για τις καθημερινές συναλλαγές'],
+       ['Μπορώ Αποταμιευτικός','Κέρδισε τόκους μέχρι 2,50%'],
+       ['Αφορολόγητο','Φορολογικά πλεονεκτήματα έως €15.000'],
+       ['Πειραιώς Αποδοχών','Ειδικό πρόγραμμα για μισθοδοσία']]
+      .map(([n,d])=>`<div class="pcard">
+        <div class="pcard-name">${n}</div>
+        <div class="pcard-desc">${d}</div>
+        <button class="btn btn-o btn-sm">Επιλογή</button>
+      </div>`).join('')}
+  </div>
+</div>`,
+
+/* ─────────────── CARDS ─────────────── */
+cards: () => `<div class="page-wrap">
+  ${bc([{l:'ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ',p:'cards'},{l:'ΟΙ ΚΑΡΤΕΣ ΜΟΥ'}])}
+  ${ph('ΟΙ ΚΑΡΤΕΣ ΜΟΥ','3 ενεργές κάρτες')}
+  <div class="card-grid">
+    ${[{type:'VISA DEBIT',sub:'Piraeus Visa Debit',num:'•••• •••• •••• 4521',exp:'12/28',id:'card-debit'},
+       {type:'PREPAID VISA',sub:'Piraeus Prepaid',num:'•••• •••• •••• 8834',exp:'06/26',id:'card-prepaid'},
+       {type:'VIRTUAL e-card',sub:'Piraeus e-card',num:'•••• •••• •••• 2291',exp:'09/26',id:'cards'}]
+      .map(c=>`<div class="acard">
+        <div class="acard-head"><div class="acard-type">${c.type}</div><span class="badge b-dark">Ενεργή</span></div>
+        <div class="text-xs text-muted mb-8">${c.sub}</div>
+        <div class="iban-disp" style="font-size:15px;letter-spacing:3px">${c.num}</div>
+        <div class="text-xs text-muted" style="margin-top:6px">Λήξη: ${c.exp}</div>
+        <div class="acard-acts" style="margin-top:12px">
+          <button class="btn btn-p btn-sm" onclick="go('${c.id}')">Λεπτομέρειες</button>
+          <button class="btn btn-o btn-sm" onclick="go('acc-movements')">Κινήσεις</button>
+          <button class="btn btn-o btn-sm">Αναστολή</button>
+        </div>
+      </div>`).join('')}
+  </div>
+  <div class="action-bar">
+    <span class="text-sm text-muted">Συνολικά 3 κάρτες σε 2 τύπους</span>
+    <button class="btn btn-p btn-sm" onclick="go('np-card')">+ Αίτηση Νέας Κάρτας</button>
+  </div>
+</div>`,
+
+/* ─────────────── CARD DEBIT ─────────────── */
+'card-debit': () => `<div class="page-wrap">
+  ${bc([{l:'ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ',p:'cards'},{l:'ΟΙ ΚΑΡΤΕΣ ΜΟΥ',p:'cards'},{l:'PIRAEUS VISA DEBIT'}])}
+  ${ph('PIRAEUS VISA DEBIT','•••• •••• •••• 4521 — Ενεργή')}
+  <div class="row-2 mb-16">
+    <div class="table-card">
+      <div class="table-header"><h2 class="table-title">Στοιχεία Κάρτας</h2></div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+        ${[['Λογαριασμός','GR28 … Αποδοχών'],['Λήξη','12/2028'],['Ημερήσιο Όριο','€ 2.000'],['Κατάσταση','Ενεργή']]
+          .map(([k,v])=>`<div class="flex-b text-sm"><span class="text-muted">${k}</span><strong>${v}</strong></div>`).join('')}
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-header"><h2 class="table-title">Ενέργειες</h2></div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:7px">
+        <button class="btn btn-p" onclick="go('acc-movements')">Κινήσεις</button>
+        <button class="btn btn-o">Αλλαγή PIN</button>
+        <button class="btn btn-o" onclick="go('s-limits')">Μεταβολή Ορίων</button>
+        <button class="btn btn-o">Αμφισβήτηση Συναλλαγής</button>
+        <button class="btn btn-o">Μετατροπή σε Δόσεις</button>
+        <button class="btn btn-o">Αναστολή Χρήσης</button>
+      </div>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── CARD PREPAID ─────────────── */
+'card-prepaid': () => `<div class="page-wrap">
+  ${bc([{l:'ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ',p:'cards'},{l:'ΟΙ ΚΑΡΤΕΣ ΜΟΥ',p:'cards'},{l:'PIRAEUS PREPAID VISA'}])}
+  ${ph('PIRAEUS PREPAID VISA','•••• •••• •••• 8834 — Ενεργή')}
+  <div class="row-2 mb-16">
+    <div class="table-card">
+      <div class="table-header"><h2 class="table-title">Στοιχεία Κάρτας</h2></div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+        ${[['Υπόλοιπο','€ 125,00'],['Λήξη','06/2026'],['Κατάσταση','Ενεργή'],['Ημ. Έκδοσης','15/06/2023']]
+          .map(([k,v])=>`<div class="flex-b text-sm"><span class="text-muted">${k}</span><strong>${v}</strong></div>`).join('')}
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-header"><h2 class="table-title">Ενέργειες</h2></div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:7px">
+        <button class="btn btn-p">Φόρτιση Κάρτας</button>
+        <button class="btn btn-o" onclick="go('acc-movements')">Κινήσεις</button>
+        <button class="btn btn-o">Αμφισβήτηση Συναλλαγής</button>
+        <button class="btn btn-o">Ακύρωση &amp; Επανέκδοση</button>
+        <button class="btn btn-o">Αναστολή Χρήσης</button>
+      </div>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── DEPOSITS ─────────────── */
+deposits: () => `<div class="page-wrap">
+  ${bc([{l:'ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ',p:'deposits'},{l:'ΟΙ ΠΡΟΘΕΣΜΙΑΚΕΣ ΜΟΥ'}])}
+  ${ph('ΟΙ ΠΡΟΘΕΣΜΙΑΚΕΣ ΜΟΥ','1 ενεργή προθεσμιακή κατάθεση')}
+  <div class="card-grid">
+    <div class="acard">
+      <div class="acard-head"><div class="acard-type">ΠΡΟΘΕΣΜΙΑΚΗ ESG ΣΤΑ ΜΕΤΡΑ ΣΟΥ</div><span class="badge b-dark">Ενεργή</span></div>
+      <div class="acard-num">TD-GR-2024-00187234</div>
+      <div class="acard-bal">€ 10.000,00</div>
+      <div class="acard-cur">EUR · 12 μήνες · Λήξη 15/01/2027</div>
+      ${[['Επιτόκιο','3,80% ετήσιο'],['Αναμενόμενος Τόκος','€ 380,00']]
+        .map(([k,v])=>`<div class="flex-b text-xs mb-8"><span class="text-muted">${k}</span><strong>${v}</strong></div>`).join('')}
+      <div class="acard-acts">
+        <button class="btn btn-o btn-sm" onclick="go('certificates')">Βεβαίωση</button>
+        <button class="btn btn-o btn-sm">Ανανέωση</button>
+      </div>
+    </div>
+  </div>
+  <div class="action-bar">
+    <span class="text-sm text-muted">Ανταγωνιστικά επιτόκια έως 4,0%</span>
+    <button class="btn btn-p btn-sm" onclick="go('np-deposit-esg')">+ Νέα Προθεσμιακή</button>
+  </div>
+</div>`,
+
+/* ─────────────── LOANS ─────────────── */
+loans: () => `<div class="page-wrap">
+  ${bc([{l:'ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ',p:'loans'},{l:'ΤΑ ΔΑΝΕΙΑ & ΟΙ ΧΟΡΗΓΗΣΕΙΣ ΜΟΥ'}])}
+  ${ph('ΤΑ ΔΑΝΕΙΑ & ΟΙ ΧΟΡΗΓΗΣΕΙΣ ΜΟΥ','1 ενεργό στεγαστικό δάνειο')}
+  <div class="card-grid">
+    <div class="acard">
+      <div class="acard-head"><div class="acard-type">ΣΤΕΓΑΣΤΙΚΟ — ΣΠΙΤΙ 25</div><span class="badge b-dark">Ενεργό</span></div>
+      <div class="acard-num">LN-GR-2021-00452198</div>
+      <div class="acard-bal">€ 54.200,00</div>
+      <div class="acard-cur">EUR · Υπόλοιπο Οφειλής</div>
+      ${[['Αρχικό Ποσό','€ 75.000,00'],['Μηνιαία Δόση','€ 412,50'],['Επιτόκιο','3,20%'],['Επόμενη Δόση','15/04/2026'],['Λήξη','15/04/2046']]
+        .map(([k,v])=>`<div class="flex-b text-xs mb-8"><span class="text-muted">${k}</span><strong>${v}</strong></div>`).join('')}
+      <div class="acard-acts">
+        <button class="btn btn-p btn-sm" onclick="go('pay-loan')">Πληρωμή Δόσης</button>
+        <button class="btn btn-o btn-sm" onclick="go('loan-movements')">Κινήσεις</button>
+        <button class="btn btn-o btn-sm" onclick="go('certificates')">Βεβαίωση</button>
+      </div>
+    </div>
+  </div>
+  <div class="action-bar">
+    <span></span>
+    <button class="btn btn-p btn-sm" onclick="go('loan-new')">+ Νέο Δάνειο</button>
+  </div>
+</div>`,
+
+/* ─────────────── LOAN MOVEMENTS ─────────────── */
+'loan-movements': () => `<div class="page-wrap">
+  ${bc([{l:'ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ',p:'loans'},{l:'ΤΑ ΔΑΝΕΙΑ',p:'loans'},{l:'ΚΙΝΗΣΕΙΣ ΔΑΝΕΙΟΥ'}])}
+  ${ph('ΚΙΝΗΣΕΙΣ ΔΑΝΕΙΟΥ','Στεγαστικό ΣΠΙΤΙ 25 — LN-GR-2021-00452198')}
+  <div class="table-card"><div class="table-header"><h2 class="table-title">Ιστορικό Δόσεων 2026</h2></div>
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>Ημερομηνία</th><th>Αιτιολογία</th><th>Κεφάλαιο</th><th>Τόκος</th><th>Σύνολο</th><th>Κατάσταση</th></tr></thead>
+    <tbody>
+      ${[['15/03/2026','Δόση Μαρτίου 2026','268,50','144,00','412,50','Εκκρεμεί'],
+         ['15/02/2026','Δόση Φεβρουαρίου 2026','267,78','144,72','412,50','Ολοκληρώθηκε'],
+         ['15/01/2026','Δόση Ιανουαρίου 2026','267,06','145,44','412,50','Ολοκληρώθηκε']]
+        .map(([d,desc,cap,int,tot,st])=>`<tr>
+          <td class="mono text-xs">${d}</td><td>${desc}</td>
+          <td class="mono text-xs">${cap} €</td><td class="mono text-xs">${int} €</td>
+          <td class="mono text-xs bold">${tot} €</td>
+          <td><span class="badge ${st==='Εκκρεμεί'?'b-outline':'b-dark'}">${st}</span></td>
+        </tr>`).join('')}
+    </tbody>
+  </table></div></div>
+</div>`,
+
+/* ─────────────── LOAN NEW ─────────────── */
+'loan-new': () => `<div class="page-wrap">
+  ${bc([{l:'ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ',p:'loans'},{l:'ΤΑ ΔΑΝΕΙΑ',p:'loans'},{l:'ΝΕΟ ΔΑΝΕΙΟ'}])}
+  ${ph('ΝΕΟ ΔΑΝΕΙΟ','Επιλέξτε κατηγορία')}
+  <div class="pcard-grid" style="max-width:760px">
+    ${[['Στεγαστικό Δάνειο','Αγορά ή ανακαίνιση κατοικίας','np-loan-home'],
+       ['Καταναλωτικό / Προσωπικό','Γρήγορη χρηματοδότηση','np-loan-consumer'],
+       ['ΣΠΙΤΙ 25','Ειδικό πρόγραμμα για νέους αγοραστές','np-loan-home'],
+       ['Αγροτικό Δάνειο (AGRO)','Χρηματοδότηση αγροτών','loan-new']]
+      .map(([n,d,p])=>`<div class="pcard">
+        <div class="pcard-name">${n}</div>
+        <div class="pcard-desc">${d}</div>
+        <button class="btn btn-o btn-sm" onclick="go('${p}')">Μάθε Περισσότερα</button>
+      </div>`).join('')}
+  </div>
+</div>`,
+
+/* ─────────────── INVESTMENTS ─────────────── */
+investments: () => `<div class="page-wrap">
+  ${bc([{l:'ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ',p:'investments'},{l:'ΟΙ ΕΠΕΝΔΥΣΕΙΣ ΜΟΥ'}])}
+  ${ph('ΟΙ ΕΠΕΝΔΥΣΕΙΣ ΜΟΥ','Αξία Χαρτοφυλακίου: € 6.750,00')}
+  <div class="table-card mb-16">
+    <div class="table-header"><h2 class="table-title">Χαρτοφυλάκιο</h2></div>
+    <div class="tbl-scroll"><table>
+      <thead><tr><th>Τίτλος</th><th>Τύπος</th><th>Μονάδες</th><th>NAV</th><th>Αξία</th><th>+/−</th></tr></thead>
+      <tbody>
+        ${[['Piraeus 1 Fund Bond','Α/Κ','450','12,34 €','5.553,00 €','+2,1%'],
+           ['Piraeus Α/Κ Ομολόγων','Α/Κ','120','9,97 €','1.197,00 €','−0,4%']]
+          .map(([n,t,u,nav,val,chg])=>`<tr>
+            <td>${n}</td><td><span class="badge b-grey">${t}</span></td>
+            <td class="mono text-xs">${u}</td><td class="mono text-xs">${nav}</td>
+            <td class="mono text-xs bold">${val}</td><td class="text-xs">${chg}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+  <div class="flex gap-8">
+    <button class="btn btn-p" onclick="go('invest-new')">+ Νέα Επένδυση</button>
+    <button class="btn btn-o" onclick="go('invest-docs')">Ενημερωτικά Έγγραφα</button>
+  </div>
+</div>`,
+
+/* ─────────────── INVEST DOCS ─────────────── */
+'invest-docs': () => `<div class="page-wrap">
+  ${bc([{l:'ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ',p:'investments'},{l:'ΟΙ ΕΠΕΝΔΥΣΕΙΣ ΜΟΥ',p:'investments'},{l:'ΕΝΗΜΕΡΩΤΙΚΑ ΕΓΓΡΑΦΑ'}])}
+  ${ph('ΕΝΗΜΕΡΩΤΙΚΑ ΕΓΓΡΑΦΑ (KIID / PRIIPs)','Νομικά απαιτούμενα έγγραφα επενδύσεων')}
+  <div class="table-card"><div class="table-header"><h2 class="table-title">Διαθέσιμα Έγγραφα</h2></div>
+    <div class="tbl-scroll"><table>
+      <thead><tr><th>Τίτλος</th><th>Τύπος</th><th>Ημερομηνία</th><th></th></tr></thead>
+      <tbody>
+        ${[['Piraeus 1 Fund — KIID','KIID','01/01/2026'],['Piraeus Α/Κ Ομολόγων — KIID','KIID','01/01/2026'],
+           ['Χαρτοφυλάκιο Optimum — PRIIP KID','KID','01/01/2026']]
+          .map(([n,t,d])=>`<tr><td>${n}</td><td><span class="badge b-grey">${t}</span></td>
+            <td class="mono text-xs">${d}</td><td><button class="btn btn-o btn-sm">⬇ PDF</button></td></tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+</div>`,
+
+/* ─────────────── INVEST NEW ─────────────── */
+'invest-new': () => `<div class="page-wrap">
+  ${bc([{l:'ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ',p:'investments'},{l:'ΟΙ ΕΠΕΝΔΥΣΕΙΣ ΜΟΥ',p:'investments'},{l:'ΝΕΑ ΕΠΕΝΔΥΣΗ'}])}
+  ${ph('ΝΕΑ ΕΠΕΝΔΥΣΗ')}
+  <div class="form-card">
+    <h2 class="form-title">Αίτηση Επένδυσης</h2>
+    <div class="fg"><label>Επενδυτικό Προιόν</label>
+      <select><option>Piraeus 1 Fund</option><option>Αμοιβαία Κεφάλαια Πειραιώς</option><option>Χαρτοφυλάκιο Optimum</option></select>
+    </div>
+    <div class="fg"><label>Ποσό Επένδυσης (€)</label><input type="number" placeholder="Ελάχιστο € 500"></div>
+    <div class="fg"><label>Χρέωση Λογαριασμού</label>
+      <select><option>GR49 0172 … 9876 543 — Καταθετικός (€ 15.582,68)</option></select>
+    </div>
+    <div class="info-box" style="margin:0 0 10px">
+      <span class="text-xs text-muted">Διαβάστε τα KIID / PRIIPs πριν επενδύσετε.</span>
+      <button class="btn btn-o btn-sm" style="margin-left:10px" onclick="go('invest-docs')">Έγγραφα</button>
+    </div>
+    <div class="form-acts"><button class="btn btn-p">Προχωρώ</button><button class="btn btn-o" onclick="go('investments')">Ακύρωση</button></div>
+  </div>
+</div>`,
+
+/* ─────────────── INSURANCE ─────────────── */
+insurance: () => `<div class="page-wrap">
+  ${bc([{l:'ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ',p:'insurance'},{l:'ΟΙ ΑΣΦΑΛΕΙΕΣ ΜΟΥ'}])}
+  ${ph('ΟΙ ΑΣΦΑΛΕΙΕΣ ΜΟΥ','1 ενεργό ασφαλιστικό πρόγραμμα')}
+  <div class="card-grid">
+    <div class="acard">
+      <div class="acard-head"><div class="acard-type">ERGO CARE4ME</div><span class="badge b-dark">Ενεργή</span></div>
+      <div class="text-xs text-muted mb-16">Ασφάλεια Υγείας — Νοσοκομειακή Κάλυψη</div>
+      ${[['Αρ. Συμβολαίου','INS-2023-487231'],['Ετήσιο Ασφάλιστρο','€ 420,00'],
+         ['Επόμενη Ανανέωση','01/07/2026'],['Κάλυψη','€ 30.000 ετήσια']]
+        .map(([k,v])=>`<div class="flex-b text-xs mb-8"><span class="text-muted">${k}</span><strong>${v}</strong></div>`).join('')}
+      <div class="acard-acts" style="margin-top:12px">
+        <button class="btn btn-o btn-sm">Λεπτομέρειες</button>
+        <button class="btn btn-o btn-sm">Εξυπηρέτηση</button>
+      </div>
+    </div>
+  </div>
+  <button class="btn btn-p" onclick="go('insurance-new')">+ Νέα Ασφάλιση</button>
+</div>`,
+
+/* ─────────────── INSURANCE NEW ─────────────── */
+'insurance-new': () => `<div class="page-wrap">
+  ${bc([{l:'ΤΑ ΠΡΟΙΟΝΤΑ ΜΟΥ',p:'insurance'},{l:'ΟΙ ΑΣΦΑΛΕΙΕΣ ΜΟΥ',p:'insurance'},{l:'ΝΕΑ ΑΣΦΑΛΙΣΗ'}])}
+  ${ph('ΝΕΑ ΑΣΦΑΛΙΣΗ','Επιλέξτε κατηγορία ασφάλισης')}
+  <div class="pcard-grid">
+    ${[['Ασφάλεια Υγείας','Νοσοκομειακή κάλυψη και εξωτερική ιατρική περίθαλψη'],
+       ['Ασφάλεια Σπιτιού','Κάλυψη κτιρίου και περιεχομένου'],
+       ['Ασφάλεια Αυτοκινήτου','Υποχρεωτική και πρόσθετη κάλυψη'],
+       ['Προσωπικών Αντικειμένων','Κλοπή, ζημία φορητών συσκευών']]
+      .map(([n,d])=>`<div class="pcard">
+        <div class="pcard-name">${n}</div>
+        <div class="pcard-desc">${d}</div>
+        <button class="btn btn-p btn-sm">Αίτηση</button>
+      </div>`).join('')}
+  </div>
+</div>`,
+
+/* ─────────────── PAYMENTS HUB ─────────────── */
+payments: () => `<div class="page-wrap">
+  ${bc([{l:'ΣΥΝΑΛΛΑΓΕΣ',p:'payments'},{l:'ΠΛΗΡΩΜΕΣ'}])}
+  ${ph('ΠΛΗΡΩΜΕΣ','Επιλέξτε τύπο πληρωμής')}
+  <div class="pcard-grid">
+    ${[['Πληρωμή με RF','Κωδικός RF','pay-rf'],
+       ['Πληρωμή Δανείου','Εξόφληση δόσης','pay-loan'],
+       ['Πληρωμή Πιστωτικής Πειραιώς','Κάρτα Πειραιώς','pay-credit'],
+       ['Πληρωμή Πιστωτικής Άλλης Τράπεζας','Κάρτα άλλης τράπεζας','pay-credit'],
+       ['Πληρωμή Τιμολογίου','Εταιρικό τιμολόγιο','pay-invoice'],
+       ['Παράβολα / Εργόσημα','Δημόσιες υπηρεσίες','payments'],
+       ['Πακέτο Πληρωμών','ΔΕΗ, ΕΥΔΑΠ, ΟΤΕ, …','payments'],
+       ['Ψυχαγωγία & Χρόνος Ομιλίας','Streaming, top-up','payments']]
+      .map(([n,d,p])=>`<div class="pcard" style="cursor:pointer" onclick="go('${p}')">
+        <div class="pcard-name">${n}</div>
+        <div class="pcard-desc">${d}</div>
+        <button class="btn btn-o btn-sm">Πήγαινε →</button>
+      </div>`).join('')}
+  </div>
+</div>`,
+
+/* ─────────────── PAYMENT RF ─────────────── */
+'pay-rf': () => `<div class="page-wrap">
+  ${bc([{l:'ΣΥΝΑΛΛΑΓΕΣ',p:'payments'},{l:'ΠΛΗΡΩΜΕΣ',p:'payments'},{l:'ΠΛΗΡΩΜΗ ΜΕ RF'}])}
+  ${ph('ΠΛΗΡΩΜΗ ΜΕ RF')}
+  <div class="form-card">
+    <h2 class="form-title">Στοιχεία Πληρωμής</h2>
+    <div class="fg"><label>Κωδικός RF</label>
+      <input type="text" placeholder="RF00 0000 0000 0000 0000">
+      <div class="form-hint">Βρείτε τον κωδικό RF στην ειδοποίηση πληρωμής σας</div>
+    </div>
+    <div class="fg"><label>Ποσό (€)</label><input type="number" placeholder="0,00"></div>
+    <div class="fg"><label>Χρέωση από Λογαριασμό</label>
+      <select>
+        <option>GR28 0172 … 1234 567 — Πειραιώς Αποδοχών (€ 2.847,32)</option>
+        <option>GR49 0172 … 9876 543 — Καταθετικός (€ 15.582,68)</option>
+      </select>
+    </div>
+    <div class="form-acts">
+      <button class="btn btn-p">Πληρωμή</button>
+      <button class="btn btn-o" onclick="go('payments')">Ακύρωση</button>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── PAYMENT LOAN ─────────────── */
+'pay-loan': () => `<div class="page-wrap">
+  ${bc([{l:'ΣΥΝΑΛΛΑΓΕΣ',p:'payments'},{l:'ΠΛΗΡΩΜΕΣ',p:'payments'},{l:'ΠΛΗΡΩΜΗ ΔΑΝΕΙΟΥ'}])}
+  ${ph('ΠΛΗΡΩΜΗ ΔΑΝΕΙΟΥ')}
+  <div class="form-card">
+    <h2 class="form-title">Στοιχεία Δανείου</h2>
+    <div class="fg"><label>Επιλογή Δανείου</label>
+      <select><option>Στεγαστικό ΣΠΙΤΙ 25 — LN-GR-2021-00452198</option></select>
+    </div>
+    <div class="info-box">
+      <div class="flex-b">
+        <div><div class="bold">Επόμενη Δόση</div><div class="text-xs text-muted">15/04/2026</div></div>
+        <div class="bold" style="font-size:18px">€ 412,50</div>
+      </div>
+    </div>
+    <div class="fg"><label>Ποσό Πληρωμής (€)</label><input type="number" value="412.50"></div>
+    <div class="fg"><label>Χρέωση από Λογαριασμό</label>
+      <select><option>GR28 0172 … 1234 567 — Πειραιώς Αποδοχών (€ 2.847,32)</option></select>
+    </div>
+    <div class="form-acts">
+      <button class="btn btn-p">Εκτέλεση Πληρωμής</button>
+      <button class="btn btn-o" onclick="go('payments')">Ακύρωση</button>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── PAYMENT CREDIT ─────────────── */
+'pay-credit': () => `<div class="page-wrap">
+  ${bc([{l:'ΣΥΝΑΛΛΑΓΕΣ',p:'payments'},{l:'ΠΛΗΡΩΜΕΣ',p:'payments'},{l:'ΠΛΗΡΩΜΗ ΠΙΣΤΩΤΙΚΗΣ'}])}
+  ${ph('ΠΛΗΡΩΜΗ ΠΙΣΤΩΤΙΚΗΣ ΚΑΡΤΑΣ')}
+  <div class="form-card">
+    <h2 class="form-title">Στοιχεία Πληρωμής</h2>
+    <div class="fg"><label>Κάρτα προς Πληρωμή</label>
+      <select><option>Piraeus Visa Credit •••• 4521</option></select>
+    </div>
+    <div class="info-box">
+      <div class="flex-b mb-8"><span class="text-xs text-muted">Ελάχιστη Πληρωμή</span><strong>€ 42,00</strong></div>
+      <div class="flex-b"><span class="text-xs text-muted">Συνολικό Υπόλοιπο</span><strong>€ 840,00</strong></div>
+    </div>
+    <div class="fg"><label>Ποσό (€)</label><input type="number" placeholder="0,00"></div>
+    <div class="fg"><label>Χρέωση από Λογαριασμό</label>
+      <select><option>GR28 0172 … 1234 567 — Πειραιώς Αποδοχών</option></select>
+    </div>
+    <div class="form-acts">
+      <button class="btn btn-p">Πληρωμή</button>
+      <button class="btn btn-o" onclick="go('payments')">Ακύρωση</button>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── PAYMENT INVOICE ─────────────── */
+'pay-invoice': () => `<div class="page-wrap">
+  ${bc([{l:'ΣΥΝΑΛΛΑΓΕΣ',p:'payments'},{l:'ΠΛΗΡΩΜΕΣ',p:'payments'},{l:'ΠΛΗΡΩΜΗ ΤΙΜΟΛΟΓΙΟΥ'}])}
+  ${ph('ΠΛΗΡΩΜΗ ΤΙΜΟΛΟΓΙΟΥ')}
+  <div class="form-card">
+    <h2 class="form-title">Στοιχεία Τιμολογίου</h2>
+    <div class="fg"><label>Αριθμός Τιμολογίου</label><input type="text" placeholder="π.χ. INV-2026-001234"></div>
+    <div class="form-row">
+      <div class="fg"><label>ΑΦΜ Εκδότη</label><input type="text" placeholder="123456789"></div>
+      <div class="fg"><label>Ποσό (€)</label><input type="number" placeholder="0,00"></div>
+    </div>
+    <div class="fg"><label>Αιτιολογία</label><input type="text"></div>
+    <div class="fg"><label>Χρέωση από Λογαριασμό</label>
+      <select><option>GR28 0172 … 1234 567 — Πειραιώς Αποδοχών</option></select>
+    </div>
+    <div class="form-acts">
+      <button class="btn btn-p">Πληρωμή</button>
+      <button class="btn btn-o" onclick="go('payments')">Ακύρωση</button>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── TRANSFERS HUB ─────────────── */
+transfers: () => `<div class="page-wrap">
+  ${bc([{l:'ΣΥΝΑΛΛΑΓΕΣ',p:'transfers'},{l:'ΜΕΤΑΦΟΡΕΣ'}])}
+  ${ph('ΜΕΤΑΦΟΡΕΣ','Επιλέξτε τύπο μεταφοράς')}
+  <div class="pcard-grid">
+    ${[['Μεταφορά Μεταξύ Λογαριασμών','Άμεσα, μεταξύ των λογαριασμών σας','tr-internal'],
+       ['Μεταφορά σε Τρίτο Πειραιώς','Σε άλλο πελάτη Πειραιώς','tr-third'],
+       ['Μεταφορά σε Άλλη Τράπεζα','SEPA / Εμβάσματα εσωτερικού','tr-other'],
+       ['Μεταφορά Προς Πειραιώς ΑΕΠΕΥ','Για επενδύσεις / τίτλους','transfers'],
+       ['Λεφτά στο Λεπτό','Άμεση αποστολή με κινητό / ΑΦΜ','lefta']]
+      .map(([n,d,p])=>`<div class="pcard" style="cursor:pointer" onclick="go('${p}')">
+        <div class="pcard-name">${n}</div>
+        <div class="pcard-desc">${d}</div>
+        <button class="btn btn-o btn-sm">Πήγαινε →</button>
+      </div>`).join('')}
+  </div>
+</div>`,
+
+/* ─────────────── TRANSFER INTERNAL ─────────────── */
+'tr-internal': () => `<div class="page-wrap">
+  ${bc([{l:'ΣΥΝΑΛΛΑΓΕΣ',p:'transfers'},{l:'ΜΕΤΑΦΟΡΕΣ',p:'transfers'},{l:'ΜΕΤΑΦΟΡΑ ΜΕΤΑΞΥ ΛΟΓΑΡΙΑΣΜΩΝ'}])}
+  ${ph('ΜΕΤΑΦΟΡΑ ΜΕΤΑΞΥ ΛΟΓΑΡΙΑΣΜΩΝ')}
+  <div class="form-card">
+    <h2 class="form-title">Στοιχεία Μεταφοράς</h2>
+    <div class="fg"><label>Από Λογαριασμό</label>
+      <select>
+        <option>GR28 0172 … 1234 567 — Πειραιώς Αποδοχών (€ 2.847,32)</option>
+        <option>GR49 0172 … 9876 543 — Καταθετικός (€ 15.582,68)</option>
+      </select>
+    </div>
+    <div class="fg"><label>Προς Λογαριασμό</label>
+      <select>
+        <option>GR49 0172 … 9876 543 — Καταθετικός</option>
+        <option>GR28 0172 … 1234 567 — Πειραιώς Αποδοχών</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Ποσό (€)</label><input type="number" placeholder="0,00"></div>
+      <div class="fg"><label>Ημερομηνία</label><input type="date" value="2026-03-05"></div>
+    </div>
+    <div class="fg"><label>Αιτιολογία (προαιρετικό)</label><input type="text"></div>
+    <div class="form-acts">
+      <button class="btn btn-p">Μεταφορά</button>
+      <button class="btn btn-o" onclick="go('transfers')">Ακύρωση</button>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── TRANSFER THIRD ─────────────── */
+'tr-third': () => `<div class="page-wrap">
+  ${bc([{l:'ΣΥΝΑΛΛΑΓΕΣ',p:'transfers'},{l:'ΜΕΤΑΦΟΡΕΣ',p:'transfers'},{l:'ΜΕΤΑΦΟΡΑ ΣΕ ΤΡΙΤΟ — ΠΕΙΡΑΙΩΣ'}])}
+  ${ph('ΜΕΤΑΦΟΡΑ ΣΕ ΤΡΙΤΟ — ΠΕΙΡΑΙΩΣ')}
+  <div class="form-card">
+    <h2 class="form-title">Στοιχεία Δικαιούχου</h2>
+    <div class="fg"><label>IBAN Δικαιούχου</label><input type="text" placeholder="GR__ ____ ____ ____ ____ ____ ___"></div>
+    <div class="fg"><label>Ονοματεπώνυμο</label><input type="text"></div>
+    <div class="form-row">
+      <div class="fg"><label>Ποσό (€)</label><input type="number" placeholder="0,00"></div>
+      <div class="fg"><label>Ημερομηνία</label><input type="date" value="2026-03-05"></div>
+    </div>
+    <div class="fg"><label>Αιτιολογία</label><input type="text"></div>
+    <div class="fg"><label>Χρέωση από</label>
+      <select><option>GR28 0172 … 1234 567 — Πειραιώς Αποδοχών (€ 2.847,32)</option></select>
+    </div>
+    <div class="form-acts">
+      <button class="btn btn-p">Μεταφορά</button>
+      <button class="btn btn-o" onclick="go('transfers')">Ακύρωση</button>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── TRANSFER OTHER BANK ─────────────── */
+'tr-other': () => `<div class="page-wrap">
+  ${bc([{l:'ΣΥΝΑΛΛΑΓΕΣ',p:'transfers'},{l:'ΜΕΤΑΦΟΡΕΣ',p:'transfers'},{l:'ΜΕΤΑΦΟΡΑ ΣΕ ΑΛΛΗ ΤΡΑΠΕΖΑ'}])}
+  ${ph('ΜΕΤΑΦΟΡΑ ΣΕ ΑΛΛΗ ΤΡΑΠΕΖΑ (SEPA / Έμβασμα)')}
+  <div class="form-card">
+    <h2 class="form-title">Στοιχεία Εμβάσματος</h2>
+    <div class="fg"><label>IBAN Δικαιούχου</label>
+      <input type="text" placeholder="GR / FR / DE __ ____ …">
+      <div class="form-hint">Εισαγάγετε IBAN οποιασδήποτε χώρας SEPA</div>
+    </div>
+    <div class="fg"><label>Ονοματεπώνυμο / Επωνυμία Δικαιούχου</label><input type="text"></div>
+    <div class="fg"><label>BIC / SWIFT Τράπεζας Δικαιούχου</label><input type="text" placeholder="π.χ. DEUTDEDB"></div>
+    <div class="form-row">
+      <div class="fg"><label>Ποσό (€)</label><input type="number" placeholder="0,00"></div>
+      <div class="fg"><label>Ημερομηνία Αξίας</label><input type="date" value="2026-03-05"></div>
+    </div>
+    <div class="fg"><label>Αιτιολογία / Reference</label><input type="text"></div>
+    <div class="form-acts">
+      <button class="btn btn-p">Αποστολή Εμβάσματος</button>
+      <button class="btn btn-o" onclick="go('transfers')">Ακύρωση</button>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── ΛΕΦΤΑ ΣΤΟ ΛΕΠΤΟ ─────────────── */
+lefta: () => `<div class="page-wrap">
+  ${bc([{l:'ΣΥΝΑΛΛΑΓΕΣ',p:'transfers'},{l:'ΜΕΤΑΦΟΡΕΣ',p:'transfers'},{l:'ΛΕΦΤΑ ΣΤΟ ΛΕΠΤΟ'}])}
+  ${ph('ΛΕΦΤΑ ΣΤΟ ΛΕΠΤΟ','Άμεση αποστολή με αριθμό κινητού ή ΑΦΜ')}
+  <div class="form-card">
+    <h2 class="form-title">Αποστολή</h2>
+    <div class="fg"><label>Αριθμός Κινητού ή ΑΦΜ Δικαιούχου</label><input type="text" placeholder="69XXXXXXXX ή 123456789"></div>
+    <div class="fg"><label>Ποσό (€) — Μέγιστο € 500 ανά συναλλαγή</label><input type="number" placeholder="0,00" max="500"></div>
+    <div class="fg"><label>Μήνυμα (προαιρετικό)</label><input type="text" placeholder="π.χ. Καφές!"></div>
+    <div class="fg"><label>Χρέωση από</label>
+      <select><option>GR28 0172 … 1234 567 — Πειραιώς Αποδοχών (€ 2.847,32)</option></select>
+    </div>
+    <div class="form-acts">
+      <button class="btn btn-p">Αποστολή</button>
+      <button class="btn btn-o" onclick="go('transfers')">Ακύρωση</button>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── STANDING ORDERS ─────────────── */
+'standing-orders': () => `<div class="page-wrap">
+  ${bc([{l:'ΣΥΝΑΛΛΑΓΕΣ',p:'standing-orders'},{l:'ΠΑΓΙΕΣ ΕΝΤΟΛΕΣ'}])}
+  ${ph('ΠΑΓΙΕΣ ΕΝΤΟΛΕΣ','3 ενεργές εντολές')}
+  <div class="action-bar">
+    <span class="text-sm text-muted">Αυτόματες περιοδικές πληρωμές</span>
+    <button class="btn btn-p btn-sm">+ Νέα Εντολή</button>
+  </div>
+  <div class="table-card"><div class="tbl-scroll"><table>
+    <thead><tr><th>Δικαιούχος</th><th>IBAN</th><th>Ποσό</th><th>Συχνότητα</th><th>Επόμενη</th><th>Κατάσταση</th><th></th></tr></thead>
+    <tbody>
+      ${[['ΔΕΗ ΑΕ','GR10 0140 …','94,30 €','Μηνιαία','05/04/2026'],
+         ['ΕΥΔΑΠ','GR82 0140 …','32,40 €','Μηνιαία','10/04/2026'],
+         ['Parking Αθηνών','GR54 0026 …','45,00 €','Μηνιαία','01/04/2026']]
+        .map(([n,iban,amt,freq,next])=>`<tr>
+          <td>${n}</td><td class="mono text-xs">${iban}</td>
+          <td class="mono text-xs">${amt}</td><td>${freq}</td>
+          <td class="mono text-xs">${next}</td>
+          <td><span class="badge b-dark">Ενεργή</span></td>
+          <td><button class="btn btn-o btn-sm">Διαγραφή</button></td>
+        </tr>`).join('')}
+    </tbody>
+  </table></div></div>
+</div>`,
+
+/* ─────────────── TX HISTORY ─────────────── */
+'tx-history': () => `<div class="page-wrap">
+  ${bc([{l:'ΣΥΝΑΛΛΑΓΕΣ',p:'tx-history'},{l:'ΙΣΤΟΡΙΚΟ ΣΥΝΑΛΛΑΓΩΝ'}])}
+  ${ph('ΙΣΤΟΡΙΚΟ ΣΥΝΑΛΛΑΓΩΝ / ΔΙΑΧΕΙΡΙΣΗ')}
+  <div class="tag-row">
+    <span class="tag on">Όλες</span><span class="tag">Μεταφορές Πειραιώς</span>
+    <span class="tag">Πληρωμές</span><span class="tag">Εμβάσματα</span>
+  </div>
+  <div class="action-bar">
+    <div class="flex gap-8">
+      <input type="date" value="2026-02-01" style="width:auto;padding:6px 9px;font-size:12px">
+      <input type="date" value="2026-03-05" style="width:auto;padding:6px 9px;font-size:12px">
+      <button class="btn btn-p btn-sm">Φίλτρο</button>
+    </div>
+    <button class="btn btn-o btn-sm">⬇ Εξαγωγή</button>
+  </div>
+  <div class="table-card"><div class="tbl-scroll"><table>
+    <thead><tr><th>Ημερομηνία</th><th>Τύπος</th><th>Περιγραφή</th><th>Ποσό</th><th>Κατάσταση</th><th></th></tr></thead>
+    <tbody>
+      ${[['04/03/2026','Μεταφορά','Αποδοχών → Καταθετικός','500,00 €'],
+         ['01/03/2026','Μεταφορά','Προς Ν. Παπαδόπουλος','200,00 €'],
+         ['25/02/2026','Πληρωμή','ΔΕΗ RF-0001234','94,30 €'],
+         ['20/02/2026','Έμβασμα','Γερμανία — Deutsche Bank','1.200,00 €']]
+        .map(([d,t,desc,amt])=>`<tr>
+          <td class="mono text-xs">${d}</td>
+          <td><span class="badge b-grey">${t}</span></td>
+          <td>${desc}</td>
+          <td class="mono text-xs">${amt}</td>
+          <td><span class="badge b-dark">Ολοκληρώθηκε</span></td>
+          <td><button class="btn btn-o btn-sm">Λεπτ.</button></td>
+        </tr>`).join('')}
+    </tbody>
+  </table></div></div>
+</div>`,
+
+/* ─────────────── PAY & SAVE ─────────────── */
+'pay-save': () => `<div class="page-wrap">
+  ${bc([{l:'ΣΥΝΑΛΛΑΓΕΣ',p:'pay-save'},{l:'PAY & SAVE'}])}
+  ${ph('PAY & SAVE','Αποταμιεύστε αυτόματα με κάθε συναλλαγή')}
+  <div class="info-box">Με το PAY &amp; SAVE, κάθε φορά που χρησιμοποιείτε τη χρεωστική σας κάρτα, μεταφέρεται αυτόματα ένα μικρό ποσό στον αποταμιευτικό σας λογαριασμό.</div>
+  <div class="form-card" style="max-width:480px">
+    <h2 class="form-title">Ρυθμίσεις PAY &amp; SAVE</h2>
+    <div class="fg"><label>Κάρτα Χρέωσης</label><select><option>Piraeus Visa Debit •••• 4521</option></select></div>
+    <div class="fg"><label>Λογαριασμός Αποταμίευσης</label><select><option>GR49 … Μπορώ Αποταμιευτικός</option></select></div>
+    <div class="fg"><label>Ποσό ανά Συναλλαγή (€)</label><input type="number" value="1.00"></div>
+    <div class="form-acts">
+      <button class="btn btn-p">Αποθήκευση</button>
+      <button class="btn btn-o">Απενεργοποίηση</button>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── IRIS ─────────────── */
+iris: () => `<div class="page-wrap">
+  ${bc([{l:'ΣΥΝΑΛΛΑΓΕΣ',p:'iris'},{l:'IRIS PAYMENTS'}])}
+  ${ph('IRIS PAYMENTS','Στιγμιαίες πληρωμές μέσω κινητού ή ΑΦΜ')}
+  <div class="row-2">
+    <div class="form-card" style="max-width:100%">
+      <h2 class="form-title">Αποστολή Χρημάτων</h2>
+      <div class="fg"><label>Αριθμός Κινητού ή ΑΦΜ</label><input type="text" placeholder="69XXXXXXXX"></div>
+      <div class="fg"><label>Ποσό (€)</label><input type="number" placeholder="0,00"></div>
+      <div class="fg"><label>Σχόλιο (προαιρετικό)</label><input type="text"></div>
+      <div class="form-acts"><button class="btn btn-p">Αποστολή</button></div>
+    </div>
+    <div class="form-card" style="max-width:100%">
+      <h2 class="form-title">Αίτημα Χρημάτων</h2>
+      <div class="fg"><label>Αριθμός Κινητού ή ΑΦΜ Αποστολέα</label><input type="text" placeholder="69XXXXXXXX"></div>
+      <div class="fg"><label>Ποσό (€)</label><input type="number" placeholder="0,00"></div>
+      <div class="fg"><label>Λόγος</label><input type="text" placeholder="π.χ. Ενοίκιο Μαρτίου"></div>
+      <div class="form-acts"><button class="btn btn-p">Αίτημα</button></div>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── CERTIFICATES ─────────────── */
+certificates: () => `<div class="page-wrap">
+  ${bc([{l:'ΕΓΓΡΑΦΑ/ΑΙΤΗΣΕΙΣ',p:'certificates'},{l:'ΒΕΒΑΙΩΣΕΙΣ & ΑΙΤΗΣΕΙΣ'}])}
+  ${ph('ΒΕΒΑΙΩΣΕΙΣ & ΑΙΤΗΣΕΙΣ')}
+  <div class="pcard-grid">
+    ${['Βεβαίωση Τήρησης Καταθετικού Λογαριασμού','Βεβαιώσεις Τόκων Καταθέσεων',
+       'Βεβαιώσεις Τόκων Δανείων','Βεβαιώσεις Τήρησης Προθεσμιακών ESG',
+       'Πίνακας Χαρτοφυλακίου','Αντίγραφο Εγγράφου Συναλλαγής',
+       'Αντίγραφο Συμβατικού Εγγράφου','Βεβαίωση Εξόφλησης Δανείων & Καρτών',
+       'Βεβαίωση Οφειλής','Παραγγελία Βιβλιαρίου Επιταγών',
+       'Ολική Άρση Προσημείωσης','Αίτηση για Εγγυητή']
+      .map(n=>`<div class="pcard">
+        <div class="pcard-name" style="font-size:13px">${n}</div>
+        <button class="btn btn-o btn-sm" style="margin-top:auto">Έκδοση</button>
+      </div>`).join('')}
+  </div>
+  <hr class="divider">
+  <h2 class="table-title mb-16">Ιστορικό Αιτήσεων</h2>
+  <div class="table-card"><div class="tbl-scroll"><table>
+    <thead><tr><th>Ημερομηνία</th><th>Τύπος</th><th>Κατάσταση</th><th></th></tr></thead>
+    <tbody>
+      ${[['28/02/2026','Βεβαίωση Τήρησης Λογαριασμού','Διαθέσιμη'],
+         ['15/01/2026','Βεβαίωση Τόκων Καταθέσεων','Διαθέσιμη']]
+        .map(([d,t,st])=>`<tr>
+          <td class="mono text-xs">${d}</td><td>${t}</td>
+          <td><span class="badge b-dark">${st}</span></td>
+          <td><button class="btn btn-o btn-sm">⬇ PDF</button></td>
+        </tr>`).join('')}
+    </tbody>
+  </table></div></div>
+</div>`,
+
+/* ─────────────── REMOTE SIGNING ─────────────── */
+'remote-signing': () => `<div class="page-wrap">
+  ${bc([{l:'ΕΓΓΡΑΦΑ/ΑΙΤΗΣΕΙΣ',p:'remote-signing'},{l:'REMOTE SIGNING'}])}
+  ${ph('REMOTE SIGNING','Ηλεκτρονική υπογραφή εγγράφων')}
+  <div class="info-box">Μπορείτε να υπογράψετε ηλεκτρονικά έγγραφα μέσω πιστοποιητικού Byte Cloud ή Offline (USB token).</div>
+  <div class="row-3 mb-20">
+    ${[['Διαχείριση Εγγράφων','Εκκρεμή προς υπογραφή'],['Προσωπικά Πιστοποιητικά','Byte Cloud / Offline'],['Δήλωση Πιστοποιητικού','Εγγραφή νέου']]
+      .map(([n,d])=>`<div class="pcard"><div class="pcard-name">${n}</div><div class="pcard-desc">${d}</div><button class="btn btn-o btn-sm">Άνοιγμα</button></div>`).join('')}
+  </div>
+  <h2 class="table-title mb-16">Εκκρεμή Έγγραφα</h2>
+  <div class="table-card"><div class="tbl-scroll"><table>
+    <thead><tr><th>Τίτλος Εγγράφου</th><th>Τύπος</th><th>Ημερομηνία</th><th>Κατάσταση</th><th></th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Σύμβαση Στεγαστικού Δανείου — Τροποποίηση</td>
+        <td>Σύμβαση</td>
+        <td class="mono text-xs">03/03/2026</td>
+        <td><span class="badge b-outline">Εκκρεμεί</span></td>
+        <td><button class="btn btn-p btn-sm">Υπογραφή</button></td>
+      </tr>
+    </tbody>
+  </table></div></div>
+</div>`,
+
+/* ─────────────── SEND DOCS ─────────────── */
+'send-docs': () => `<div class="page-wrap">
+  ${bc([{l:'ΕΓΓΡΑΦΑ/ΑΙΤΗΣΕΙΣ',p:'send-docs'},{l:'ΑΠΟΣΤΟΛΗ ΕΓΓΡΑΦΩΝ'}])}
+  ${ph('ΑΠΟΣΤΟΛΗ ΕΓΓΡΑΦΩΝ')}
+  <div class="form-card">
+    <h2 class="form-title">Νέα Αποστολή</h2>
+    <div class="fg"><label>Κατηγορία Εγγράφου</label>
+      <select><option>Αποδείξεις Εισοδήματος</option><option>Τίτλοι Ιδιοκτησίας</option><option>Ασφαλιστικά Έγγραφα</option><option>Άλλο</option></select>
+    </div>
+    <div class="fg"><label>Σχετική Αίτηση / Δάνειο</label><input type="text" placeholder="π.χ. LN-GR-2021-00452198"></div>
+    <div class="fg"><label>Αρχείο (.pdf, .jpg — έως 10 ΜΒ)</label><input type="file" accept=".pdf,.jpg,.jpeg,.png"></div>
+    <div class="fg"><label>Σχόλιο</label><textarea rows="3"></textarea></div>
+    <div class="form-acts"><button class="btn btn-p">Αποστολή Εγγράφου</button></div>
+  </div>
+</div>`,
+
+/* ─────────────── SERVICE CONTRACTS ─────────────── */
+'service-contracts': () => `<div class="page-wrap">
+  ${bc([{l:'ΕΓΓΡΑΦΑ/ΑΙΤΗΣΕΙΣ',p:'service-contracts'},{l:'ΣΥΜΒΑΣΕΙΣ ΥΠΗΡΕΣΙΩΝ'}])}
+  ${ph('ΣΥΜΒΑΣΕΙΣ ΥΠΗΡΕΣΙΩΝ','Ενεργές συμβάσεις για υπηρεσίες e-banking')}
+  <div class="table-card"><div class="tbl-scroll"><table>
+    <thead><tr><th>Υπηρεσία</th><th>Ημ. Ενεργοποίησης</th><th>Κατάσταση</th><th></th></tr></thead>
+    <tbody>
+      ${[['ALERTS — Ειδοποιήσεις','12/05/2020'],['PAY & SAVE','01/01/2022'],
+         ['PHONE BANKING','03/03/2019'],['IRIS Payments','15/06/2021'],
+         ['E-BANKING','01/01/2019'],['Yellows Program','10/02/2023']]
+        .map(([n,d])=>`<tr>
+          <td>${n}</td><td class="mono text-xs">${d}</td>
+          <td><span class="badge b-dark">Ενεργή</span></td>
+          <td><button class="btn btn-o btn-sm">Λύση Σύμβασης</button></td>
+        </tr>`).join('')}
+    </tbody>
+  </table></div></div>
+</div>`,
+
+/* ─────────────── SETTINGS — PRODUCTS ─────────────── */
+'s-products': () => `<div class="page-wrap">
+  ${bc([{l:'ΡΥΘΜΙΣΕΙΣ',p:'s-products'},{l:'ΡΥΘΜΙΣΕΙΣ ΠΡΟΙΟΝΤΩΝ'}])}
+  ${ph('ΡΥΘΜΙΣΕΙΣ')}
+  <div class="settings-grid">
+    ${settingsSidebar('s-products')}
+    <div>
+      <div class="form-card" style="max-width:100%">
+        <h2 class="form-title">Ρυθμίσεις Προιόντων Πειραιώς</h2>
+        ${[['PAY & SAVE','Αυτόματη αποταμίευση ανά συναλλαγή'],
+           ['IRIS Payments','Πληρωμές μέσω κινητού / ΑΦΜ'],
+           ['PHONE BANKING','Εξυπηρέτηση μέσω τηλεφώνου'],
+           ['Piraeus ALERTS','Ειδοποιήσεις συναλλαγών']]
+          .map(([s,d])=>`<div class="flex-b" style="padding:13px 0;border-bottom:1px solid var(--grey-200)">
+            <div><div class="bold" style="font-size:13px">${s}</div><div class="text-xs text-muted">${d}</div></div>
+            <label style="display:flex;align-items:center;gap:7px;font-size:12px;cursor:pointer;text-transform:none;letter-spacing:0">
+              <input type="checkbox" checked style="width:auto"> Ενεργό
+            </label>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── SETTINGS — IRIS ─────────────── */
+'s-iris': () => `<div class="page-wrap">
+  ${bc([{l:'ΡΥΘΜΙΣΕΙΣ',p:'s-products'},{l:'ΔΙΑΧΕΙΡΙΣΗ IRIS'}])}
+  ${ph('ΔΙΑΧΕΙΡΙΣΗ IRIS PAYMENTS')}
+  <div class="settings-grid">
+    ${settingsSidebar('s-iris')}
+    <div class="form-card" style="max-width:100%">
+      <h2 class="form-title">Ρυθμίσεις IRIS</h2>
+      <div class="fg"><label>Συνδεδεμένος Αριθμός Κινητού</label><input readonly value="+30 69X XXX XXXX"></div>
+      <div class="fg"><label>Συνδεδεμένο ΑΦΜ</label><input readonly value="123 456 789"></div>
+      <div class="fg"><label>Λογαριασμός Χρέωσης</label>
+        <select><option>GR28 0172 … 1234 567 — Πειραιώς Αποδοχών</option></select>
+      </div>
+      <div class="flex-b" style="padding:12px 0;border-top:1px solid var(--grey-200)">
+        <div><strong>Ενεργοποίηση IRIS</strong><div class="text-xs text-muted">Αποστολή και λήψη πληρωμών μέσω IRIS</div></div>
+        <input type="checkbox" checked style="width:auto;height:16px">
+      </div>
+      <div class="form-acts"><button class="btn btn-p">Αποθήκευση</button></div>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── SETTINGS — ALERTS ─────────────── */
+'s-alerts': () => `<div class="page-wrap">
+  ${bc([{l:'ΡΥΘΜΙΣΕΙΣ',p:'s-products'},{l:'PIRAEUS ALERTS'}])}
+  ${ph('PIRAEUS ALERTS','Διαχείριση ειδοποιήσεων')}
+  <div class="settings-grid">
+    ${settingsSidebar('s-alerts')}
+    <div class="form-card" style="max-width:100%">
+      <h2 class="form-title">Ειδοποιήσεις Συναλλαγών</h2>
+      ${[['Χρέωση Λογαριασμού','SMS και Push για κάθε χρέωση'],
+         ['Πίστωση Λογαριασμού','SMS και Push για κάθε πίστωση'],
+         ['Ανεπιτυχής Συναλλαγή','Email για απόρριψη πληρωμής'],
+         ['Σύνδεση στο e-banking','Push για κάθε σύνδεση']]
+        .map(([t,d])=>`<div class="flex-b" style="padding:12px 0;border-bottom:1px solid var(--grey-200)">
+          <div><div style="font-size:13px;font-weight:500">${t}</div><div class="text-xs text-muted">${d}</div></div>
+          <input type="checkbox" checked style="width:auto;height:16px;cursor:pointer">
+        </div>`).join('')}
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── SETTINGS — LIMITS ─────────────── */
+'s-limits': () => `<div class="page-wrap">
+  ${bc([{l:'ΡΥΘΜΙΣΕΙΣ',p:'s-products'},{l:'ΔΙΑΧΕΙΡΙΣΗ ΟΡΙΩΝ'}])}
+  ${ph('ΔΙΑΧΕΙΡΙΣΗ ΟΡΙΩΝ ΣΥΝΑΛΛΑΓΩΝ')}
+  <div class="settings-grid">
+    ${settingsSidebar('s-limits')}
+    <div class="table-card" style="max-width:600px">
+      <div class="table-header"><h2 class="table-title">Τρέχοντα Όρια</h2></div>
+      <div class="tbl-scroll"><table>
+        <thead><tr><th>Τύπος Συναλλαγής</th><th>Ημερήσιο Όριο</th><th>Ανά Συναλλαγή</th><th></th></tr></thead>
+        <tbody>
+          ${[['Μεταφορές Πειραιώς','€ 5.000','€ 5.000'],
+             ['Μεταφορές Άλλης Τράπεζας','€ 3.000','€ 3.000'],
+             ['Πληρωμές RF','€ 2.000','€ 2.000'],
+             ['Λεφτά στο Λεπτό','€ 500','€ 500']]
+            .map(([t,d,p])=>`<tr>
+              <td>${t}</td><td class="mono text-xs">${d}</td><td class="mono text-xs">${p}</td>
+              <td><button class="btn btn-o btn-sm">Αλλαγή</button></td>
+            </tr>`).join('')}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── SETTINGS — SECURITY ─────────────── */
+'s-security': () => `<div class="page-wrap">
+  ${bc([{l:'ΡΥΘΜΙΣΕΙΣ',p:'s-security'},{l:'ΡΥΘΜΙΣΕΙΣ ΑΣΦΑΛΕΙΑΣ'}])}
+  ${ph('ΡΥΘΜΙΣΕΙΣ ΑΣΦΑΛΕΙΑΣ')}
+  <div class="settings-grid">
+    ${settingsSidebar('s-security')}
+    <div class="form-card" style="max-width:100%">
+      <h2 class="form-title">Επιλογές Ασφαλείας</h2>
+      ${[['Προσθέτη Ταυτοποίηση (2FA)','Κωδικός μίας χρήσης μέσω SMS','s-security'],
+         ['Extra PIN','Επιπλέον PIN για συναλλαγές υψηλού ποσού','s-pin'],
+         ['Διαχείριση Φορητών Συσκευών','Εξουσιοδοτημένες συσκευές','s-devices'],
+         ['Τρίτες Εφαρμογές','Open Banking — Εξουσιοδοτημένες εφαρμογές','s-third']]
+        .map(([s,d,p])=>`<div class="flex-b" style="padding:13px 0;border-bottom:1px solid var(--grey-200)">
+          <div><div class="bold" style="font-size:13px">${s}</div><div class="text-xs text-muted">${d}</div></div>
+          <button class="btn btn-o btn-sm" onclick="go('${p}')">Διαχείριση</button>
+        </div>`).join('')}
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── SETTINGS — PASSWORD ─────────────── */
+'s-password': () => `<div class="page-wrap">
+  ${bc([{l:'ΡΥΘΜΙΣΕΙΣ',p:'s-security'},{l:'ΑΛΛΑΓΗ PASSWORD'}])}
+  ${ph('ΑΛΛΑΓΗ PASSWORD / USERNAME')}
+  <div class="settings-grid">
+    ${settingsSidebar('s-password')}
+    <div class="form-card" style="max-width:420px">
+      <h2 class="form-title">Αλλαγή Password</h2>
+      <div class="fg"><label>Τρέχον Password</label><input type="password"></div>
+      <div class="fg"><label>Νέο Password</label>
+        <input type="password">
+        <div class="form-hint">Τουλάχιστον 8 χαρακτήρες, κεφαλαία, αριθμοί και σύμβολα</div>
+      </div>
+      <div class="fg"><label>Επαλήθευση Νέου Password</label><input type="password"></div>
+      <div class="form-acts">
+        <button class="btn btn-p">Αλλαγή Password</button>
+        <button class="btn btn-o" onclick="go('s-security')">Ακύρωση</button>
+      </div>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── SETTINGS — TRUSTED ─────────────── */
+'s-trusted': () => `<div class="page-wrap">
+  ${bc([{l:'ΡΥΘΜΙΣΕΙΣ',p:'s-trusted'},{l:'ΕΜΠΙΣΤΟΙ ΔΙΚΑΙΟΥΧΟΙ'}])}
+  ${ph('ΕΜΠΙΣΤΟΙ ΔΙΚΑΙΟΥΧΟΙ','Αποστολή χωρίς πρόσθετη ταυτοποίηση')}
+  <div class="settings-grid">
+    ${settingsSidebar('s-trusted')}
+    <div>
+      <div class="action-bar">
+        <span class="text-sm text-muted">2 εμπιστοί δικαιούχοι</span>
+        <button class="btn btn-p btn-sm">+ Προσθήκη</button>
+      </div>
+      <div class="table-card"><div class="tbl-scroll"><table>
+        <thead><tr><th>Ονοματεπώνυμο</th><th>IBAN</th><th>Τράπεζα</th><th>Φιλική Ονομασία</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Νίκος Παπαδόπουλος</td><td class="mono text-xs">GR28 0172 …7890</td><td>Πειραιώς</td><td>Νίκος</td><td><button class="btn btn-o btn-sm">Διαγραφή</button></td></tr>
+          <tr><td>Αλεξάνδρα Σταματίου</td><td class="mono text-xs">GR82 0140 …3456</td><td>Alpha Bank</td><td>Αλέκα εργασία</td><td><button class="btn btn-o btn-sm">Διαγραφή</button></td></tr>
+        </tbody>
+      </table></div></div>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── SETTINGS — DEVICES ─────────────── */
+'s-devices': () => `<div class="page-wrap">
+  ${bc([{l:'ΡΥΘΜΙΣΕΙΣ',p:'s-devices'},{l:'ΦΟΡΗΤΕΣ ΣΥΣΚΕΥΕΣ'}])}
+  ${ph('ΔΙΑΧΕΙΡΙΣΗ ΦΟΡΗΤΩΝ ΣΥΣΚΕΥΩΝ')}
+  <div class="settings-grid">
+    ${settingsSidebar('s-devices')}
+    <div class="table-card">
+      <div class="table-header"><h2 class="table-title">Εξουσιοδοτημένες Συσκευές</h2></div>
+      <div class="tbl-scroll"><table>
+        <thead><tr><th>Συσκευή</th><th>Τελευταία Σύνδεση</th><th>Τοποθεσία</th><th>Κατάσταση</th><th></th></tr></thead>
+        <tbody>
+          ${[['iPhone 15 Pro (iOS 17)','04/03/2026  18:32','Αθήνα, GR'],
+             ['iPad Air (iPadOS 17)','01/03/2026  09:15','Αθήνα, GR'],
+             ['Chrome / Windows PC','28/02/2026  14:22','Αθήνα, GR']]
+            .map(([d,dt,loc])=>`<tr>
+              <td>${d}</td><td class="mono text-xs">${dt}</td><td>${loc}</td>
+              <td><span class="badge b-dark">Ενεργή</span></td>
+              <td><button class="btn btn-o btn-sm">Ανάκληση</button></td>
+            </tr>`).join('')}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── SETTINGS — PIN ─────────────── */
+'s-pin': () => `<div class="page-wrap">
+  ${bc([{l:'ΡΥΘΜΙΣΕΙΣ',p:'s-security'},{l:'EXTRA PIN'}])}
+  ${ph('EXTRA PIN','Πρόσθετο PIN για συναλλαγές υψηλού ποσού')}
+  <div class="settings-grid">
+    ${settingsSidebar('s-pin')}
+    <div class="form-card" style="max-width:400px">
+      <h2 class="form-title">Ορισμός Extra PIN</h2>
+      <div class="fg"><label>Νέο Extra PIN (4 ψηφία)</label><input type="password" maxlength="4" placeholder="••••"></div>
+      <div class="fg"><label>Επαλήθευση</label><input type="password" maxlength="4" placeholder="••••"></div>
+      <div class="fg"><label>Ισχύει για ποσά άνω από (€)</label><input type="number" value="500"></div>
+      <div class="form-acts"><button class="btn btn-p">Αποθήκευση</button></div>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── SETTINGS — THIRD ─────────────── */
+'s-third': () => `<div class="page-wrap">
+  ${bc([{l:'ΡΥΘΜΙΣΕΙΣ',p:'s-security'},{l:'ΤΡΙΤΕΣ ΕΦΑΡΜΟΓΕΣ'}])}
+  ${ph('ΤΡΙΤΕΣ ΕΦΑΡΜΟΓΕΣ (OPEN BANKING)')}
+  <div class="settings-grid">
+    ${settingsSidebar('s-third')}
+    <div class="table-card">
+      <div class="table-header">
+        <h2 class="table-title">Εξουσιοδοτημένες Εφαρμογές</h2>
+        <button class="btn btn-o btn-sm">+ Προσθήκη</button>
+      </div>
+      <div class="tbl-scroll"><table>
+        <thead><tr><th>Εφαρμογή</th><th>Δικαιώματα</th><th>Ενεργοποίηση</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Accounting App Pro</td><td>Ανάγνωση Κινήσεων</td><td class="mono text-xs">10/01/2026</td><td><button class="btn btn-o btn-sm">Ανάκληση</button></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── PROFILE ─────────────── */
+profile: () => `<div class="page-wrap">
+  ${bc([{l:'ΠΡΟΦΙΛ'}])}
+  ${ph('ΠΡΟΦΙΛ')}
+  <div style="display:grid;grid-template-columns:260px 1fr;gap:20px">
+    <div class="table-card" style="height:fit-content">
+      <div style="padding:22px;text-align:center;border-bottom:1px solid var(--grey-200)">
+        <div class="user-avatar" style="width:60px;height:60px;font-size:20px;margin:0 auto 10px">ΓΠ</div>
+        <div style="font-weight:600;margin-bottom:3px">Γεώργιος Παπαδόπουλος</div>
+        <div class="text-xs text-muted">Personal Banking</div>
+      </div>
+      <ul class="settings-nav">
+        <li class="active"><a href="#">Στοιχεία Προφίλ</a></li>
+        <li><a href="#" onclick="go('s-password');return false">Αλλαγή Password</a></li>
+        <li><a href="#" onclick="go('s-alerts');return false">Ρυθμίσεις Ειδοποιήσεων</a></li>
+        <li><a href="#" onclick="go('s-trusted');return false">Εμπιστοί Δικαιούχοι</a></li>
+        <li><a href="#" onclick="go('s-devices');return false">Φορητές Συσκευές</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="form-card" style="max-width:100%">
+        <h2 class="form-title">Στοιχεία Προφίλ</h2>
+        <div class="form-row">
+          <div class="fg"><label>Όνομα</label><input type="text" readonly value="Γεώργιος"></div>
+          <div class="fg"><label>Επώνυμο</label><input type="text" readonly value="Παπαδόπουλος"></div>
+        </div>
+        <div class="fg"><label>Email Επικοινωνίας</label><input type="email" value="g.papadopoulos@email.gr"></div>
+        <div class="fg"><label>Κινητό Τηλέφωνο</label><input type="tel" readonly value="+30 69X XXX XXXX"></div>
+        <div class="fg"><label>ΑΦΜ</label><input type="text" readonly value="123 456 789"></div>
+        <div class="fg"><label>Κατηγορία Πελάτη</label><input type="text" readonly value="Personal Banking"></div>
+        <div class="form-acts">
+          <button class="btn btn-p">Αποθήκευση Αλλαγών</button>
+          <button class="btn btn-o">Αίτηση Επικαιροποίησης KYC</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── FIND BRANCH ─────────────── */
+'find-branch': () => `<div class="page-wrap">
+  ${bc([{l:'SUPPORT',p:'find-branch'},{l:'ΕΥΡΕΣΗ ΚΑΤΑΣΤΗΜΑΤΟΣ & ΑΤΜ'}])}
+  ${ph('ΕΥΡΕΣΗ ΚΑΤΑΣΤΗΜΑΤΟΣ & ΑΤΜ')}
+  <div class="action-bar">
+    <div class="flex gap-8">
+      <input type="text" placeholder="Πόλη, Περιοχή ή ΤΚ…" style="width:240px">
+      <button class="btn btn-p btn-sm">Αναζήτηση</button>
+    </div>
+    <div class="flex gap-8">
+      <span class="tag on">Καταστήματα</span><span class="tag">ΑΤΜ</span><span class="tag">Ανταλλακτήρια</span>
+    </div>
+  </div>
+  <div class="map-ph">[Χάρτης — Google Maps embed]</div>
+  <div class="table-card"><div class="table-header"><h2 class="table-title">Κοντινά Καταστήματα</h2></div>
+    <div class="tbl-scroll"><table>
+      <thead><tr><th>Κατάστημα</th><th>Διεύθυνση</th><th>Ωράριο</th><th>Απόσταση</th></tr></thead>
+      <tbody>
+        ${[['Σύνταγμα','Λεωφ. Αμαλίας 10, Αθήνα','08:30–14:30','0,3 km'],
+           ['Μοναστηράκι','Πλ. Μοναστηρακίου 3','08:30–14:30','0,7 km'],
+           ['Ομόνοια','Αθηνάς 42, Αθήνα','08:30–14:00','1,1 km']]
+          .map(([n,a,h,d])=>`<tr><td class="bold">${n}</td><td>${a}</td><td class="text-xs">${h}</td><td class="text-xs text-muted">${d}</td></tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+</div>`,
+
+/* ─────────────── APPOINTMENTS ─────────────── */
+appointments: () => `<div class="page-wrap">
+  ${bc([{l:'SUPPORT',p:'appointments'},{l:'ΤΑ ΡΑΝΤΕΒΟΥ ΜΟΥ'}])}
+  ${ph('ΤΑ ΡΑΝΤΕΒΟΥ ΜΟΥ')}
+  <div class="action-bar">
+    <span class="text-sm">1 προγραμματισμένο ραντεβού</span>
+    <button class="btn btn-p btn-sm">+ Νέο Ραντεβού</button>
+  </div>
+  <div class="table-card"><div class="tbl-scroll"><table>
+    <thead><tr><th>Ημερομηνία</th><th>Κατάστημα</th><th>Θέμα</th><th>Τύπος</th><th>Κατάσταση</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="mono text-xs">12/03/2026 — 11:00</td>
+        <td>Σύνταγμα</td>
+        <td>Ανανέωση Στεγαστικού</td>
+        <td><span class="badge b-grey">Φυσική Παρουσία</span></td>
+        <td><span class="badge b-dark">Επιβεβαιωμένο</span></td>
+      </tr>
+    </tbody>
+  </table></div></div>
+</div>`,
+
+/* ─────────────── FX RATES ─────────────── */
+'fx-rates': () => `<div class="page-wrap">
+  ${bc([{l:'SUPPORT',p:'fx-rates'},{l:'ΤΙΜΕΣ ΣΥΝΑΛΛΑΓΜΑΤΟΣ'}])}
+  ${ph('ΤΙΜΕΣ ΣΥΝΑΛΛΑΓΜΑΤΟΣ','Πέμπτη 5 Μαρτίου 2026, 18:00')}
+  <div class="table-card"><div class="tbl-scroll"><table>
+    <thead><tr><th>Νόμισμα</th><th>Κωδικός</th><th>Αγορά</th><th>Πώληση</th><th>Μεσοτιμή</th></tr></thead>
+    <tbody>
+      ${[['Δολάριο ΗΠΑ','USD','1,0840','1,0860','1,0850'],
+         ['Αγγλική Λίρα','GBP','0,8510','0,8530','0,8520'],
+         ['Ελβετικό Φράγκο','CHF','0,9420','0,9440','0,9430'],
+         ['Ιαπωνικό Γεν','JPY','160,20','160,50','160,35'],
+         ['Αυστραλιανό Δολ.','AUD','1,6540','1,6570','1,6555']]
+        .map(([n,c,b,s,m])=>`<tr>
+          <td>${n}</td><td class="mono bold">${c}</td>
+          <td class="mono text-xs">${b}</td><td class="mono text-xs">${s}</td>
+          <td class="mono text-xs bold">${m}</td>
+        </tr>`).join('')}
+    </tbody>
+  </table></div></div>
+</div>`,
+
+/* ─────────────── IBAN CALCULATOR ─────────────── */
+'iban-calc': () => `<div class="page-wrap">
+  ${bc([{l:'SUPPORT',p:'iban-calc'},{l:'ΥΠΟΛΟΓΙΣΤΗΣ IBAN'}])}
+  ${ph('ΥΠΟΛΟΓΙΣΤΗΣ IBAN','Μετατροπή αριθμού λογαριασμού σε IBAN')}
+  <div class="form-card">
+    <h2 class="form-title">Στοιχεία Λογαριασμού</h2>
+    <div class="fg"><label>Κωδικός Τράπεζας (3 ψηφία)</label><input type="text" placeholder="017" maxlength="3"></div>
+    <div class="fg"><label>Κωδικός Καταστήματος (4 ψηφία)</label><input type="text" placeholder="0214"></div>
+    <div class="fg"><label>Αριθμός Λογαριασμού</label><input type="text" placeholder="0050142212345670"></div>
+    <div class="form-acts"><button class="btn btn-p">Υπολογισμός</button></div>
+    <div class="info-box" style="margin-top:16px">
+      <div class="text-xs text-muted mb-4">Αποτέλεσμα IBAN</div>
+      <div class="iban-disp">GR__ ____ ____ ____ ____ ____ ___</div>
+    </div>
+  </div>
+</div>`,
+
+/* ─────────────── ECONOMIC ANALYSIS ─────────────── */
+'econ-analysis': () => `<div class="page-wrap">
+  ${bc([{l:'SUPPORT',p:'econ-analysis'},{l:'ΟΙΚΟΝΟΜΙΚΕΣ ΑΝΑΛΥΣΕΙΣ'}])}
+  ${ph('ΟΙΚΟΝΟΜΙΚΕΣ ΑΝΑΛΥΣΕΙΣ','Ανάλυση αγορών και οικονομικά νέα από την Πειραιώς')}
+  <div class="pcard-grid">
+    ${[['Εβδομαδιαία Ανάλυση Αγορών','05/03/2026 — Macro Outlook Ευρωζώνης'],
+       ['Επενδυτική Στρατηγική 2026','Ετήσιο Report — Piraeus Asset Management'],
+       ['Ανάλυση Ελληνικής Οικονομίας','Φεβρουάριος 2026 — ΑΕΠ & Πληθωρισμός'],
+       ['Αγορά Κατοικίας','Τριμηνιαία Έκθεση Q4 2025']]
+      .map(([n,d])=>`<div class="pcard">
+        <div class="pcard-name" style="font-size:13px">${n}</div>
+        <div class="pcard-desc">${d}</div>
+        <button class="btn btn-o btn-sm">⬇ PDF</button>
+      </div>`).join('')}
+  </div>
+</div>`,
+
+/* ─────────────── VIDEOS ─────────────── */
+videos: () => `<div class="page-wrap">
+  ${bc([{l:'SUPPORT',p:'videos'},{l:'ΕΝΗΜΕΡΩΤΙΚΑ VIDEO'}])}
+  ${ph('ΕΝΗΜΕΡΩΤΙΚΑ VIDEO')}
+  <div class="pcard-grid">
+    ${[['Πώς να κάνετε μεταφορά','2:34 λεπτά'],['Πώς να ορίσετε Εμπιστό Δικαιούχο','1:58 λεπτά'],
+       ['Πώς να χρησιμοποιήσετε το IRIS','3:12 λεπτά'],['Ασφάλεια στο e-banking','4:05 λεπτά']]
+      .map(([t,d])=>`<div class="pcard">
+        <div style="background:var(--grey-200);border-radius:4px;height:90px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:8px">▶</div>
+        <div class="pcard-name" style="font-size:13px">${t}</div>
+        <div class="pcard-desc">${d}</div>
+      </div>`).join('')}
+  </div>
+</div>`,
+
+/* ─────────────── CONTACT ─────────────── */
+contact: () => `<div class="page-wrap">
+  ${bc([{l:'SUPPORT',p:'contact'},{l:'ΕΠΙΚΟΙΝΩΝΙΑ'}])}
+  ${ph('ΤΗΛΕΦΩΝΟ & EMAIL ΕΠΙΚΟΙΝΩΝΙΑΣ')}
+  <div class="row-2 mb-20">
+    ${[['Τηλεφωνική Εξυπηρέτηση','210 32 88 000','Δευτ–Παρ 08:00–22:00'],
+       ['Phone Banking','210 32 88 000 (#1)','24/7 αυτοματοποιημένη'],
+       ['International','+30 210 32 88 000','Από το εξωτερικό'],
+       ['Email','ebanking@piraeusbank.gr','Απάντηση εντός 2 εργάσιμων']]
+      .map(([t,v,d])=>`<div class="pcard">
+        <div class="pcard-name">${t}</div>
+        <div class="bold" style="font-size:15px">${v}</div>
+        <div class="pcard-desc">${d}</div>
+      </div>`).join('')}
+  </div>
+  <div class="form-card" style="max-width:540px">
+    <h2 class="form-title">Φόρμα Επικοινωνίας</h2>
+    <div class="fg"><label>Θέμα</label>
+      <select><option>Γενικό Ερώτημα</option><option>Τεχνικό Πρόβλημα</option><option>Παράπονο</option></select>
+    </div>
+    <div class="fg"><label>Μήνυμα</label><textarea rows="4" placeholder="Περιγράψτε το αίτημά σας…"></textarea></div>
+    <div class="form-acts"><button class="btn btn-p">Αποστολή</button></div>
+  </div>
+</div>`,
+
+/* ─────────────── NEW PRODUCTS ─────────────── */
+'np-savings': () => `<div class="page-wrap">
+  ${bc([{l:'ΝΕΑ ΠΡΟΙΟΝΤΑ',p:'np-savings'},{l:'ΜΠΟΡΩ ΑΠΟΤΑΜΙΕΥΤΙΚΟΣ'}])}
+  ${ph('ΜΠΟΡΩ ΑΠΟΤΑΜΙΕΥΤΙΚΟΣ ΛΟΓΑΡΙΑΣΜΟΣ','Κερδίστε τόκους στις αποταμιεύσεις σας')}
+  <div class="row-2">
+    <div class="form-card" style="max-width:100%">
+      <h2 class="form-title">Χαρακτηριστικά</h2>
+      ${[['Επιτόκιο','έως 2,50% ετήσιο'],['Ελάχιστο Υπόλοιπο','€ 0'],['Ανώτατο Υπόλοιπο','€ 50.000'],['Νόμισμα','EUR'],['PAY & SAVE','Διαθέσιμο']]
+        .map(([k,v])=>`<div class="flex-b" style="padding:9px 0;border-bottom:1px solid var(--grey-200)">
+          <span class="text-xs text-muted">${k}</span><strong>${v}</strong>
+        </div>`).join('')}
+    </div>
+    <div class="form-card" style="max-width:100%">
+      <h2 class="form-title">Αίτηση Ανοίγματος</h2>
+      <div class="fg"><label>Ονοματεπώνυμο</label><input readonly value="Γεώργιος Παπαδόπουλος"></div>
+      <div class="fg"><label>ΑΦΜ</label><input readonly value="123 456 789"></div>
+      <div class="fg"><label>Σύνδεση Λογαριασμού Αποδοχών</label>
+        <select><option>GR28 0172 … 1234 567 — Πειραιώς Αποδοχών</option></select>
+      </div>
+      <div class="form-acts"><button class="btn btn-p">Άνοιγμα Λογαριασμού</button></div>
+    </div>
+  </div>
+</div>`,
+
+'np-current': () => `<div class="page-wrap">
+  ${bc([{l:'ΝΕΑ ΠΡΟΙΟΝΤΑ',p:'np-current'},{l:'ΤΡΕΧΟΥΜΕΝΟΣ ΛΟΓΑΡΙΑΣΜΟΣ'}])}
+  ${ph('ΤΡΕΧΟΥΜΕΝΟΣ ΛΟΓΑΡΙΑΣΜΟΣ','Ο βασικός λογαριασμός για τις καθημερινές σας ανάγκες')}
+  <div class="form-card" style="max-width:500px">
+    <h2 class="form-title">Αίτηση Ανοίγματος</h2>
+    <div class="fg"><label>Ονοματεπώνυμο</label><input readonly value="Γεώργιος Παπαδόπουλος"></div>
+    <div class="fg"><label>ΑΦΜ</label><input readonly value="123 456 789"></div>
+    <div class="form-acts"><button class="btn btn-p">Άνοιγμα Λογαριασμού</button></div>
+  </div>
+</div>`,
+
+'np-deposit-esg': () => `<div class="page-wrap">
+  ${bc([{l:'ΝΕΑ ΠΡΟΙΟΝΤΑ',p:'np-deposit-esg'},{l:'ΠΡΟΘΕΣΜΙΑΚΗ ESG'}])}
+  ${ph('ΠΡΟΘΕΣΜΙΑΚΗ ESG ΣΤΑ ΜΕΤΡΑ ΣΟΥ','Αποταμίευση με ESG κριτήρια')}
+  <div class="form-card" style="max-width:500px">
+    <h2 class="form-title">Νέα Προθεσμιακή</h2>
+    <div class="fg"><label>Ποσό (€)</label><input type="number" placeholder="Ελάχιστο € 1.000"></div>
+    <div class="fg"><label>Διάρκεια</label>
+      <select><option>3 μήνες — 2,80%</option><option>6 μήνες — 3,40%</option><option>12 μήνες — 3,80%</option></select>
+    </div>
+    <div class="fg"><label>Χρέωση από Λογαριασμό</label>
+      <select><option>GR49 … Καταθετικός (€ 15.582,68)</option></select>
+    </div>
+    <div class="fg"><label>Ανανέωση;</label>
+      <select><option>Ναι, αυτόματα</option><option>Όχι — μεταφορά στον αρχικό λογαριασμό</option></select>
+    </div>
+    <div class="form-acts"><button class="btn btn-p">Άνοιγμα Προθεσμιακής</button></div>
+  </div>
+</div>`,
+
+'np-deposit-mega': () => `<div class="page-wrap">
+  ${bc([{l:'ΝΕΑ ΠΡΟΙΟΝΤΑ',p:'np-deposit-mega'},{l:'ΠΡΟΘΕΣΜΙΑΚΗ MEGA'}])}
+  ${ph('ΠΡΟΘΕΣΜΙΑΚΗ ΚΑΤΑΘΕΣΗ ΠΕΙΡΑΙΩΣ MEGA','Ανταγωνιστικά επιτόκια για μεγάλα ποσά')}
+  <div class="form-card" style="max-width:500px">
+    <h2 class="form-title">Νέα Προθεσμιακή MEGA</h2>
+    <div class="fg"><label>Ποσό (€)</label><input type="number" placeholder="Ελάχιστο € 50.000"></div>
+    <div class="fg"><label>Διάρκεια</label>
+      <select><option>6 μήνες — 3,60%</option><option>12 μήνες — 4,00%</option></select>
+    </div>
+    <div class="form-acts"><button class="btn btn-p">Άνοιγμα</button></div>
+  </div>
+</div>`,
+
+'np-loan-home': () => `<div class="page-wrap">
+  ${bc([{l:'ΝΕΑ ΠΡΟΙΟΝΤΑ',p:'np-loan-home'},{l:'GREEN ΣΤΕΓΑΣΤΙΚΟ'}])}
+  ${ph('GREEN ΣΤΕΓΑΣΤΙΚΟ ΔΑΝΕΙΟ','Χρηματοδότηση αγοράς ή ανακαίνισης κατοικίας')}
+  <div class="row-2">
+    <div class="form-card" style="max-width:100%">
+      <h2 class="form-title">Χαρακτηριστικά</h2>
+      ${[['Ελάχιστο Ποσό','€ 30.000'],['Μέγιστο Ποσό','€ 500.000'],['Διάρκεια','έως 30 χρόνια'],['Επιτόκιο','Euribor 3Μ + 2,20%'],['LTV','έως 80%']]
+        .map(([k,v])=>`<div class="flex-b" style="padding:9px 0;border-bottom:1px solid var(--grey-200)">
+          <span class="text-xs text-muted">${k}</span><strong>${v}</strong>
+        </div>`).join('')}
+    </div>
+    <div class="form-card" style="max-width:100%">
+      <h2 class="form-title">Γρήγορος Υπολογισμός Δόσης</h2>
+      <div class="fg"><label>Ποσό Δανείου (€)</label><input type="number" placeholder="100.000"></div>
+      <div class="fg"><label>Διάρκεια (χρόνια)</label><input type="number" placeholder="20"></div>
+      <button class="btn btn-o" style="width:100%;margin-bottom:14px">Υπολογισμός</button>
+      <div class="info-box" style="margin:0"><span class="text-xs text-muted">Εκτιμώμενη Μηνιαία Δόση</span>
+        <div style="font-size:22px;font-weight:700;margin-top:4px">— €</div></div>
+      <div class="form-acts" style="margin-top:14px"><button class="btn btn-p" style="width:100%">Αίτηση Online</button></div>
+    </div>
+  </div>
+</div>`,
+
+'np-loan-personal': () => `<div class="page-wrap">
+  ${bc([{l:'ΝΕΑ ΠΡΟΙΟΝΤΑ',p:'np-loan-personal'},{l:'ΔΑΝΕΙΟ ΣΤΑ ΜΕΤΡΑ ΣΟΥ'}])}
+  ${ph('ΔΑΝΕΙΟ ΣΤΑ ΜΕΤΡΑ ΣΟΥ','Γρήγορη έγκριση online')}
+  <div class="form-card" style="max-width:500px">
+    <h2 class="form-title">Αίτηση</h2>
+    <div class="fg"><label>Ποσό (€)</label><input type="number" placeholder="1.000 – 25.000"></div>
+    <div class="fg"><label>Διάρκεια (μήνες)</label><input type="number" placeholder="12 – 84"></div>
+    <div class="form-acts"><button class="btn btn-p">Αίτηση Online</button></div>
+  </div>
+</div>`,
+
+'np-loan-consumer': () => `<div class="page-wrap">
+  ${bc([{l:'ΝΕΑ ΠΡΟΙΟΝΤΑ',p:'np-loan-consumer'},{l:'E-LOAN ΚΑΤΑΝΑΛΩΤΙΚΟ'}])}
+  ${ph('ΚΑΤΑΝΑΛΩΤΙΚΟ ΔΑΝΕΙΟ E-LOAN')}
+  <div class="form-card" style="max-width:500px">
+    <h2 class="form-title">Αίτηση E-Loan</h2>
+    <div class="fg"><label>Ποσό (€)</label><input type="number" placeholder="500 – 15.000"></div>
+    <div class="fg"><label>Διάρκεια (μήνες)</label><input type="number" placeholder="6 – 60"></div>
+    <div class="form-acts"><button class="btn btn-p">Υπολογισμός &amp; Αίτηση</button></div>
+  </div>
+</div>`,
+
+'np-card': () => `<div class="page-wrap">
+  ${bc([{l:'ΝΕΑ ΠΡΟΙΟΝΤΑ',p:'np-card'},{l:'ΑΙΤΗΣΗ ΝΕΑΣ ΚΑΡΤΑΣ'}])}
+  ${ph('ΑΙΤΗΣΗ ΝΕΑΣ ΚΑΡΤΑΣ','Επιλέξτε τον τύπο κάρτας')}
+  <div class="pcard-grid" style="max-width:700px">
+    ${[['Χρεωστική Visa Debit','Άμεση χρέωση από τον λογαριασμό σας. Χωρίς τέλη.'],
+       ['Προπληρωμένη Visa Prepaid','Φορτίστε με το ποσό που θέλετε.'],
+       ['Virtual e-card','Ψηφιακή κάρτα για ασφαλείς online συναλλαγές.']]
+      .map(([n,d])=>`<div class="pcard">
+        <div class="pcard-name">${n}</div>
+        <div class="pcard-desc">${d}</div>
+        <button class="btn btn-p btn-sm">Αίτηση</button>
+      </div>`).join('')}
+  </div>
+</div>`,
+
+'np-invest': () => `<div class="page-wrap">
+  ${bc([{l:'ΝΕΑ ΠΡΟΙΟΝΤΑ',p:'np-invest'},{l:'ΕΠΕΝΔΥΤΙΚΑ ΠΡΟΙΟΝΤΑ'}])}
+  ${ph('ΕΠΕΝΔΥΤΙΚΑ ΠΡΟΙΟΝΤΑ','Επιλέξτε επενδυτικό προιόν')}
+  <div class="pcard-grid">
+    ${[['1 Fund','Απλή επένδυση σε διαφοροποιημένο χαρτοφυλάκιο. Από € 500.'],
+       ['Αμοιβαία Κεφάλαια Πειραιώς','Ευρεία γκάμα Α/Κ. Ελάχιστη επένδυση € 1.000.'],
+       ['Χαρτοφυλάκιο Optimum','Έτοιμα χαρτοφυλάκια αυτόματης επανεξισορρόπησης.'],
+       ['Δημόσια Προσφορά (IPO)','Συμμετοχή σε δημόσιες προσφορές.']]
+      .map(([n,d])=>`<div class="pcard">
+        <div class="pcard-name">${n}</div>
+        <div class="pcard-desc">${d}</div>
+        <button class="btn btn-o btn-sm">Μάθετε περισσότερα</button>
+      </div>`).join('')}
+  </div>
+</div>`,
+
+'np-insurance': () => `<div class="page-wrap">
+  ${bc([{l:'ΝΕΑ ΠΡΟΙΟΝΤΑ',p:'np-insurance'},{l:'ΑΣΦΑΛΙΣΤΙΚΑ ΠΡΟΙΟΝΤΑ'}])}
+  ${ph('ΑΣΦΑΛΙΣΤΙΚΑ ΠΡΟΙΟΝΤΑ')}
+  <div class="pcard-grid">
+    ${[['Λύσεις Υγείας Gold','Ολοκληρωμένη ασφαλιστική κάλυψη υγείας'],
+       ['FOCUS IN YOU','Μικτή ασφάλεια ζωής και αποταμίευσης'],
+       ['Smart Premium','Αποταμιευτικό πρόγραμμα με ασφαλιστική κάλυψη']]
+      .map(([n,d])=>`<div class="pcard">
+        <div class="pcard-name">${n}</div>
+        <div class="pcard-desc">${d}</div>
+        <button class="btn btn-p btn-sm">Αίτηση</button>
+      </div>`).join('')}
+  </div>
+</div>`,
+
+/* ─────────────── YELLOWS ─────────────── */
+yellows: () => `<div class="page-wrap">
+  ${bc([{l:'ΠΡΟΓΡΑΜΜΑ YELLOWS'}])}
+  ${ph('ΠΡΟΓΡΑΜΜΑ YELLOWS','Ανταμείβουμε κάθε συναλλαγή σας')}
+  <div class="stats-row">
+    <div class="stat-card dark"><div class="stat-label">Διαθέσιμοι Πόντοι</div><div class="stat-value">1.240</div><div class="stat-delta">Ισοδύναμο: ~ € 12,40</div></div>
+    <div class="stat-card"><div class="stat-label">Πόντοι Μήνα</div><div class="stat-value">34</div><div class="stat-delta">Τελευταία εβδομάδα</div></div>
+    <div class="stat-card"><div class="stat-label">Επίπεδο</div><div class="stat-value" style="font-size:18px">Silver</div><div class="stat-delta">Επόμενο: Gold (2.500 πόντοι)</div></div>
+  </div>
+  <div class="table-card mb-16">
+    <div class="table-header"><h2 class="table-title">Τρόποι Εξαργύρωσης</h2></div>
+    <div class="tbl-scroll"><table>
+      <thead><tr><th>Κατηγορία</th><th>Προσφορά</th><th>Πόντοι</th><th></th></tr></thead>
+      <tbody>
+        ${[['Σούπερ Μάρκετ','5€ έκπτωση σε αγορές AB Βασιλόπουλος','500'],
+           ['Εστίαση','10€ έκπτωση σε επιλεγμένα εστιατόρια','1.000'],
+           ['Ταξίδια','Μίλια AEGEAN / Olympic','2.000'],
+           ['Miles & More','Αεροπορικές μονάδες','1.500']]
+          .map(([c,o,p])=>`<tr>
+            <td>${c}</td><td>${o}</td>
+            <td class="mono bold">${p} pts</td>
+            <td><button class="btn btn-p btn-sm">Εξαργύρωση</button></td>
+          </tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+  <div class="table-card">
+    <div class="table-header"><h2 class="table-title">Ιστορικό Πόντων</h2></div>
+    <div class="tbl-scroll"><table>
+      <thead><tr><th>Ημερομηνία</th><th>Αιτία</th><th>Πόντοι</th></tr></thead>
+      <tbody>
+        ${[['04/03/2026','Αγορά με Visa Debit','+12'],['03/03/2026','Πληρωμή ΔΕΗ','+5'],['28/02/2026','Μηνιαίο Bonus Silver','+17']]
+          .map(([d,a,p])=>`<tr><td class="mono text-xs">${d}</td><td>${a}</td><td class="mono bold">${p}</td></tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+</div>`,
+
+};
+
+/* =====================================================
+   INIT
+===================================================== */
+go('home');
+
+/* =====================================================
+   MOBILE NAV
+===================================================== */
+function openMob() {
+  document.getElementById('mob-nav').classList.add('open');
+  document.getElementById('mob-overlay').classList.add('open');
+  document.getElementById('burger').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeMob() {
+  document.getElementById('mob-nav').classList.remove('open');
+  document.getElementById('mob-overlay').classList.remove('open');
+  document.getElementById('burger').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function toggleMobL1(btn) {
+  const panel = btn.nextElementSibling;
+  const isOpen = panel.classList.contains('open');
+
+  // Close all others
+  document.querySelectorAll('.mob-l2.open').forEach(p => {
+    p.classList.remove('open');
+    p.previousElementSibling.classList.remove('expanded');
+  });
+
+  // Toggle this one
+  if (!isOpen) {
+    panel.classList.add('open');
+    btn.classList.add('expanded');
+  }
+}
+
+// Close mob nav on swipe right
+(function() {
+  let startX = 0;
+  const nav = document.getElementById('mob-nav');
+  nav.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+  nav.addEventListener('touchend', e => {
+    if (e.changedTouches[0].clientX - startX > 60) closeMob();
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
